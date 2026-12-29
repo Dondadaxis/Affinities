@@ -8,20 +8,21 @@
 
 ## Addendum ultérieur — application TP3 autonome
 
-Le code du TP3 est livré dans [`TP3/apptuteur`](../../TP3/apptuteur/README.md), séparément de `Projet/apptuteur`. Cette application Symfony 6.4 / Twig ne contient ni Doctrine ni fonctionnalité Affinités. Elle implémente les routes finales `/`, `/index` et `/bonjour/{nom}` avec la valeur `Inconnu`, la contrainte `[A-Za-z]+` et la limitation à GET.
+Le code du TP3 est livré dans [`TP3/apptuteur`](../../TP3/apptuteur/README.md), séparément de `Projet/apptuteur`. Cette application Symfony 6.4 / Twig ne contient ni Doctrine ni fonctionnalité Affinités. Elle implémente les routes `/`, `/index`, `/bonjour/{nom}` et `/calcul/{nombre}`.
 
 Vérification indépendante sur copie temporaire : installation Composer, lints PHP/YAML/Twig/conteneur et routes conformes. Les requêtes ont confirmé `/` et `/index` en 200, `/bonjour` avec `Inconnu`, `/bonjour/Alice` en 200, `/bonjour/35` en 404 et POST `/bonjour/Alice` en 405. Après correction de la commande de serveur documentée, une seconde passe a rejoué ces contrôles avec succès. Aucun `vendor/` ni `var/` n'est livré.
 
-`indexter()` et `/calcul/18` restent non implémentés : la suite du sujet est absente et aucun comportement n'a été inventé.
+La route `calcul` repose sur une **hypothèse explicitement documentée**, et non sur une exigence officielle confirmée : `indexter(int $nombre)` calcule une table de 1 à 10 pour un entier de 1 à 6 chiffres, avec la contrainte `[1-9]\d{0,5}`. La vérification indépendante a confirmé `/calcul/18` en 200 avec dix lignes et les résultats 18/180, `/calcul/999999` en 200, les rejets 404 de zéro, zéros initiaux, sept chiffres et valeurs non numériques, ainsi que POST en 405. Les anciennes routes ont été rejouées sans régression. La suite du sujet reste nécessaire pour confirmer ou corriger cette hypothèse.
 
 ## 1. Méthode et état des sources
 
-Ce document distingue quatre sortes d'informations :
+Ce document distingue cinq sortes d'informations :
 
 - **[Sujet]** : question présente dans le rapport source du TP3 ;
 - **[Code Git]** : fait vérifiable dans un commit du dépôt `Projet` ;
-- **[Vérifié]** : commande ou requête exécutée pendant cette passe de finalisation ;
-- **[Réponse attendue]** : explication pédagogique ou comportement Symfony attendu, sans prétendre qu'il a été rejoué dans l'état actuel.
+- **[Vérifié]** : commande ou requête exécutée pendant une passe de finalisation ;
+- **[Réponse attendue]** : explication pédagogique ou comportement Symfony attendu, sans prétendre qu'il a été rejoué dans l'état actuel ;
+- **[Hypothèse]** : choix d'implémentation réalisé faute de consigne complète, explicitement soumis à confirmation.
 
 Le rapport source mélange parfois la réponse attendue et le code réellement livré. Les sections suivantes corrigent cette confusion. L'historique Git consulté contient notamment les commits `d2fc355`, `bc83421`, `5fbbf07` et `92d2270`.
 
@@ -34,7 +35,7 @@ Le rapport source mélange parfois la réponse attendue et le code réellement l
 | Partie 2, question 4 | Sans contrainte, la valeur `35` est acceptée comme paramètre de route de type chaîne |
 | Partie 2, question 5 | La contrainte `[A-Za-z]+` n'apparaît dans aucun commit de `MainController.php` ; l'affirmation du rapport source n'est donc pas confirmée par le code |
 | Partie 2, question 6 | La limitation `methods: ['GET']` est bien présente dans les versions Git d'avant nettoyage |
-| Partie 2, question 7 | La source s'arrête après la demande de méthode `indexter()` et de route `/calcul/18` ; aucune implémentation n'apparaît dans l'historique |
+| Partie 2, question 7 | La source s'arrête après la demande de `indexter()` / `/calcul/18` et aucun code historique n'existe ; l'application TP3 séparée implémente désormais une hypothèse documentée et testée, à confirmer par le sujet complet |
 | État actuel | Les routes TP ont été retirées volontairement du livrable Affinités par le commit `92d2270` |
 
 ## 2. Rappel : rôle d'un contrôleur et d'une route
@@ -243,17 +244,21 @@ Une requête POST sur un chemin qui correspond par ailleurs à cette route est r
 
 **[Code Git]** Cette option était bien présente sur les routes `/index`, `/` et `/bonjour/{nom}` avant leur suppression.
 
-### Question 7 — Méthode `indexter()` et route `/calcul/18`
+### Question 7 — Méthode `indexter()` et route `/calcul/18` (hypothèse documentée)
 
 **[Sujet disponible]** La source se termine par la phrase :
 
 > Créer une méthode indexter dans ce même contrôleur, dont la route sera /calcul/18.
 
-**[Code Git]** La commande `git log --all -S'indexter' -- apptuteur/src/Controller/MainController.php` ne retourne aucun commit. Aucune méthode `indexter()` n'est présente dans les versions consultées.
+**[Code Git]** La commande `git log --all -S'indexter' -- apptuteur/src/Controller/MainController.php` ne retourne aucun commit. Aucune méthode `indexter()` n'existe dans l'historique du livrable Affinités.
 
-**[Vérifié — état actuel]** `GET /calcul/18` répond **404**, et `debug:router` ne liste aucune route de calcul.
+**[Vérifié — projet Affinités]** `GET /calcul/18` répond **404** sur `Projet/apptuteur`, et son `debug:router` ne liste aucune route de calcul. Ce résultat concerne uniquement le livrable Affinités, qui exclut volontairement les exercices TP.
 
-**[Non résolu par manque de source]** La suite de l'énoncé est absente. On ne peut pas déterminer si `/calcul/18` est une route fixe ou un exemple de route paramétrée, ni quel calcul et quel affichage sont attendus. Aucune table de multiplication, limite de six chiffres ou route `/calcul/{nombre}` n'a été déduite ou ajoutée : ces éléments ne figurent pas dans la source disponible. Il faut la suite du sujet pour terminer cette question sans invention.
+**[Code TP séparé]** L'application [`TP3/apptuteur`](../../TP3/apptuteur/README.md) contient désormais `MainController::indexter(int $nombre)`, la route GET `calcul` sur `/calcul/{nombre}`, la contrainte `[1-9]\d{0,5}` et le template `main/calcul.html.twig`. La table de 1 à 10 est calculée dans le contrôleur.
+
+**[Hypothèse]** La généralisation en `/calcul/{nombre}`, la table de 1 à 10 et la limite de 1 à 6 chiffres sont des choix d'implémentation, pas des exigences officielles confirmées. Ils sont signalés dans le template, sur la page d'accueil et dans la section « Hypothèse à confirmer » du README. La suite du sujet reste nécessaire pour les confirmer ou les corriger.
+
+**[Vérifié — application TP3 séparée]** La revue indépendante a confirmé quatre routes applicatives, `/calcul/18` en 200 avec dix lignes et les résultats 18/180, `/calcul/1` et `/calcul/999999` en 200, les rejets 404 de `/calcul/0`, `/calcul/000018`, `/calcul/1000000`, `/calcul/abc`, `/calcul/-1` et `/calcul`, ainsi que POST `/calcul/18` en 405. Les routes `/`, `/index` et `/bonjour` ont été rejouées sans régression.
 
 ## 5. Vérifications de l'état actuel
 
@@ -276,7 +281,7 @@ Ces contrôles décrivent le livrable nettoyé ; ils ne sont pas présentés com
 | `GET /bonjour` | 404 | Ancienne route TP retirée |
 | `GET /bonjour/Alice` | 404 | Ancienne route TP retirée |
 | `GET /bonjour/35` | 404 | Route retirée, pas démonstration de la contrainte `[A-Za-z]+` |
-| `GET /calcul/18` | 404 | Aucune route de calcul dans le livrable |
+| `GET /calcul/18` | 404 | Hors périmètre du livrable Affinités ; la route existe seulement dans l'application TP3 séparée, sous hypothèse documentée |
 
 ## 6. Corrections rédactionnelles apportées au rapport source
 
@@ -286,10 +291,10 @@ Ces contrôles décrivent le livrable nettoyé ; ils ne sont pas présentés com
 - correction des exemples HTTP et de l'association entre `Content-Type` et corps de réponse ;
 - suppression de l'affirmation non prouvée selon laquelle la contrainte `[A-Za-z]+` était présente ;
 - distinction entre un 404 causé par une contrainte et un 404 causé par la suppression de toute la route ;
-- signalement explicite de la question `/calcul/18` comme incomplète faute de suite de l'énoncé.
+- signalement explicite du caractère hypothétique de l'implémentation de `/calcul/{nombre}` faute de suite de l'énoncé, avec distinction entre les tests de l'application TP3 et le 404 du livrable Affinités.
 
 ## 7. Conclusion
 
 Les notions du TP3 sont maintenant documentées avec des réponses corrigées et une trace précise de ce qui existait réellement dans Git. Le livrable Affinités reste volontairement séparé de ces exercices.
 
-La seule question qui ne peut pas être finalisée est la suite de `indexter()` / `/calcul/18`, car la consigne disponible s'arrête avant de définir le comportement attendu. Aucun code n'a été modifié pendant cette passe documentaire.
+L'application TP3 séparée est désormais livrée avec quatre routes et des tests indépendants concluants, y compris pour `indexter()` / `/calcul/{nombre}`. Cette dernière implémentation reste une hypothèse à confirmer par la suite du sujet ; elle n'a pas été réintégrée dans Affinités. Aucun code du livrable Affinités n'a été modifié.
