@@ -7,6 +7,11 @@ Prototype Symfony 6.4 réalisé pour préparer le projet Affinités. Il contient
 
 Les fonctionnalités du projet final (profil courant en session, cœurs et matchs) ne sont pas encore implémentées.
 
+## Comptes rendus
+
+- [TP4 — Templates Twig](../comptes-rendus/TP4-Twig.md) : réponses aux questions, choix d’implémentation et preuves de tests.
+- [TP5 — Doctrine](../comptes-rendus/TP5-Doctrine.md) : configuration, migrations, CRUD, validations et preuves de tests.
+
 ## Démarrage
 
 Prérequis : Docker avec Docker Compose.

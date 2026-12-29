@@ -91,6 +91,10 @@ tr:nth-child(even) {
     background: #f8fafc;
 }
 
+tr:hover {
+    background: #eaf0f6;
+}
+
 .grille {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -112,6 +116,21 @@ tr:nth-child(even) {
     background: #e3f8ff;
     color: #14532d;
     font-size: 0.9rem;
+}
+
+.badge-info {
+    background: #e3f8ff;
+    color: #14532d;
+}
+
+.badge-success {
+    background: #dcfce7;
+    color: #14532d;
+}
+
+.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
 }
 
 .flash,
