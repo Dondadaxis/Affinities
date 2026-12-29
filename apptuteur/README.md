@@ -46,7 +46,8 @@ La commande `app:charger-profils` est idempotente : elle fournit 10 profils maje
 
 | Nom | Méthode | Chemin | Rôle |
 |---|---|---|---|
-| `main_index` | GET | `/index` | Accueil |
+| `main_index` | GET | `/` | Accueil |
+| `main_index_alias` | GET | `/index` | Alias de l’accueil |
 | `bonjour` | GET | `/bonjour/{nom}` | Exemple Twig et échappement |
 | `tuteur_index` | GET | `/tuteurs` | Liste, tri et vues tableau/cartes |
 | `tuteur_show` | GET | `/tuteurs/{id}` | Fiche tuteur |

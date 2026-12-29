@@ -8,7 +8,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MainController extends AbstractController
 {
-    #[Route('/index', name: 'main_index', methods: ['GET'])]
+    #[Route('/', name: 'main_index', methods: ['GET'])]
+    #[Route('/index', name: 'main_index_alias', methods: ['GET'])]
     public function index(): Response
     {
         return $this->render('main/index.html.twig');
