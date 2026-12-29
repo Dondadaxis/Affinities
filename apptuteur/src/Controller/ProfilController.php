@@ -157,6 +157,14 @@ class ProfilController extends AbstractController
         return $this->redirectToRoute('profil_index');
     }
 
+    private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
+    {
+        $id = $request->getSession()->get('profil_id');
+        $profil = $id ? $repo->find($id) : null;
+
+        return ($profil && $profil->isActif()) ? $profil : null;
+    }
+
     private function trouverProfil(int $id, ProfilRepository $repo): Profil
     {
         $profil = $repo->find($id);

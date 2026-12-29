@@ -5,12 +5,13 @@ Prototype Symfony 6.4 réalisé pour préparer le projet Affinités. Il contient
 - le TP4 complet : tuteurs, étudiants, sujets, tris, filtres, macros, formulaire manuel, bundle de debug et filtres Twig personnalisés ;
 - le TP5 complet : entité `Profil`, migrations MySQL, commande de chargement, CRUD, validation, CSRF, recherche, accroche, désactivation, suppression et tri.
 
-Les fonctionnalités du projet final (profil courant en session, cœurs et matchs) ne sont pas encore implémentées.
+La partie 1 du projet Affinités (profil courant en session) est implémentée et testée. Les cœurs, matchs, la découverte et les statistiques restent à implémenter.
 
 ## Comptes rendus
 
 - [TP4 — Templates Twig](../comptes-rendus/TP4-Twig.md) : réponses aux questions, choix d’implémentation et preuves de tests.
 - [TP5 — Doctrine](../comptes-rendus/TP5-Doctrine.md) : configuration, migrations, CRUD, validations et preuves de tests.
+- [Projet Affinités — suivi](../comptes-rendus/Projet-Affinites.md) : état d’avancement, choix de session et preuves de la partie 1.
 
 ## Démarrage
 
@@ -53,6 +54,9 @@ La commande `app:charger-profils` est idempotente : elle fournit 10 profils maje
 |---|---|---|---|
 | `main_index` | GET | `/` | Accueil |
 | `main_index_alias` | GET | `/index` | Alias de l’accueil |
+| `demo_connexion` | GET | `/demo/connexion` | Choisir le profil courant de démonstration |
+| `demo_choisir` | POST | `/demo/connexion/{id}` | Enregistrer le profil en session |
+| `demo_deconnexion` | POST | `/demo/deconnexion` | Retirer le profil courant de la session |
 | `bonjour` | GET | `/bonjour/{nom}` | Exemple Twig et échappement |
 | `tuteur_index` | GET | `/tuteurs` | Liste, tri et vues tableau/cartes |
 | `tuteur_show` | GET | `/tuteurs/{id}` | Fiche tuteur |
@@ -73,6 +77,8 @@ La liste à jour peut être affichée avec `php bin/console debug:router`.
 
 - Les formulaires restent manuels, comme demandé dans les TP. Tous les POST sont protégés par un jeton CSRF.
 - Les succès utilisent le motif Post/Redirect/Get et des messages flash.
+- Le profil courant est référencé par `profil_id` en session puis rechargé en base pour vérifier son existence et son statut actif.
+- Les changements de profil utilisent POST et un jeton CSRF dédié, car ils modifient le contexte de navigation même sans écriture SQL.
 - Les tris et filtres reçus par l’URL sont comparés à des listes blanches.
 - L’âge d’un profil est calculé depuis `dateNaissance` ; il n’est pas stocké.
 - La date de naissance est validée côté serveur, y compris le format exact et l’âge minimal de 18 ans.
