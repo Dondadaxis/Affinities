@@ -3,7 +3,16 @@
 - **Filière :** L3 MIAGE — Programmation Web
 - **Projet :** `Projet/apptuteur`
 - **Date des vérifications :** 29/12/2026
-- **Périmètre de cette passe :** rédaction du compte rendu uniquement ; aucun code PHP, template ou configuration Docker n'a été modifié.
+- **Périmètre initial :** rédaction du compte rendu uniquement ; aucun code PHP, template ou configuration Docker n'avait été modifié lors de cette passe.
+
+## Addendum ultérieur — stack TP2 séparée
+
+Le code de la stack TP2 est livré dans [`TP2/mon_projet_docker`](../../TP2/mon_projet_docker/README.md), avec sa propre copie de `apptuteur`, séparément du livrable Affinités.
+
+- Le `docker-compose.yml` séparé est aligné sur la stack validée ; le champ `version`, obsolète, a été retiré.
+- Un `README.md` racine documente le démarrage, l'arrêt, la conservation du volume et le conflit de noms de conteneurs et de ports avec Affinités.
+- Vérification exécutée après correction : `docker compose config --quiet` réussit sans avertissement.
+- Ne pas démarrer simultanément cette stack et `Projet` : elles utilisent les mêmes conteneurs `symfony_*` et les ports 8000/8081.
 
 ## 1. Objectif
 

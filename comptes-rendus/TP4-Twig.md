@@ -6,6 +6,12 @@
 **Date des vérifications historiques :** 29/12/2026.
 **Addendum d'état actuel :** 29/12/2026, en fin de document.
 
+## Addendum ultérieur — application TP4 autonome
+
+Le code du TP4 est livré dans [`TP4/apptuteur`](../../TP4/apptuteur/README.md), séparément de `Projet/apptuteur`. Il comprend les contrôleurs pédagogiques, `TuteurProvider`, les filtres Twig, les macros et 11 templates, sans Doctrine ni fonctionnalité Affinités. L'absence de CSRF suit la question explicitement laissée ouverte par le PDF.
+
+La revue indépendante a validé l'installation, les lints, les routes, l'échappement XSS, les tris, les filtres maison et le formulaire PRG. Elle a aussi détecté une commande de serveur PHP intégré qui cassait les fichiers statiques. Après correction du README, la seconde passe a confirmé les pages en 200, le POST en 302 et `GET /css/app.css` en **200 `text/css`**, avec 2958 octets identiques au fichier source et aucune erreur PHP. La variante `symfony server:start` n'a pas été testée, la CLI étant absente ; la commande avec le serveur PHP intégré a été testée. Aucun `vendor/` ni `var/` n'est livré.
+
 > **Cadre temporel — à lire avant le corps du rapport.** Le corps ci-dessous conserve les preuves de l'exercice telles qu'elles ont été observées avant le nettoyage `92d2270`. Il décrit notamment `TuteurProvider`, les contrôleurs Tuteur/Etudiant/Sujet/Form, les filtres `initiales`/`tel` et les routes `/bonjour`, `/tuteurs`, `/sujets`, `/etudiants`. Ces éléments ont ensuite été retirés intentionnellement du livrable Affinités pour respecter le périmètre du projet. Les verbes au présent dans le corps se rapportent donc à cet instantané pédagogique, pas à l'arborescence actuelle. L'addendum final fait foi pour l'état actuel.
 
 ---

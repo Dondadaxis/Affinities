@@ -5,6 +5,12 @@
 
 > **Cadre temporel — à lire avant le corps du rapport.** Le corps de ce document est une inspection pédagogique antérieure au nettoyage `92d2270` et aux derniers ajouts du projet. Ses nombres de migrations, listes de routes et de fichiers, ainsi que ses références à `TuteurProvider`, décrivent cet instantané. Dans le livrable actuel, `TuteurProvider` et les contrôleurs des TP précédents ont été retirés, tandis que l'entité `Coeur` et une troisième migration ont été ajoutées pour Affinités. Les explications Doctrine sur `Profil` demeurent la réponse au TP5 ; l'addendum final, en fin de document, fait foi pour les compteurs et l'arborescence actuels.
 
+## Addendum ultérieur — application TP5 autonome
+
+Le code du TP5 est livré dans [`TP5/apptuteur`](../../TP5/apptuteur/README.md), hors de `Projet/apptuteur`. Il contient uniquement le périmètre du PDF : entité `Profil`, repository, commande de quatre profils, CRUD avec validation et CSRF, vues Twig et deux migrations. `Coeur`, les matchs, la connexion de démonstration, les statistiques et « Découvrir » en sont exclus.
+
+Vérification indépendante exécutée sur une copie temporaire : installation Composer avec l'image fournie et avec le Dockerfile livré, deux migrations rejouées sur base vide, schéma Doctrine synchronisé, quatre profils conservés après quatre chargements successifs, lints PHP/Twig/YAML/conteneur et routes conformes. Les validations, le CRUD, l'échappement HTML et les refus CSRF 403 sans écriture ont également été exercés. La configuration Compose est valide avec l'application sur le port 8012 et phpMyAdmin sur 8092. Aucun `vendor/` ni `var/` n'est livré.
+
 **Méthode et libellés de preuve** (texte uniquement) :
 
 - **[Vérifié]** : résultat obtenu par les commandes de lecture et requêtes HTTP sans écriture exécutées pendant l'inspection.

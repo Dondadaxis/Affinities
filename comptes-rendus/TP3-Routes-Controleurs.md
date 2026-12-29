@@ -4,7 +4,15 @@
 - **Projet de référence :** `Projet/apptuteur`
 - **Source pédagogique :** `TP/TP3/TP PW 03.md`
 - **Date des vérifications :** 29/12/2026
-- **Périmètre de cette passe :** correction et finalisation du compte rendu uniquement. Conformément au périmètre choisi, les exercices TP ne sont pas réintégrés dans le livrable Affinités.
+- **Périmètre initial :** correction et finalisation du compte rendu uniquement. Conformément au périmètre choisi, les exercices TP n'étaient pas réintégrés dans le livrable Affinités lors de cette passe.
+
+## Addendum ultérieur — application TP3 autonome
+
+Le code du TP3 est livré dans [`TP3/apptuteur`](../../TP3/apptuteur/README.md), séparément de `Projet/apptuteur`. Cette application Symfony 6.4 / Twig ne contient ni Doctrine ni fonctionnalité Affinités. Elle implémente les routes finales `/`, `/index` et `/bonjour/{nom}` avec la valeur `Inconnu`, la contrainte `[A-Za-z]+` et la limitation à GET.
+
+Vérification indépendante sur copie temporaire : installation Composer, lints PHP/YAML/Twig/conteneur et routes conformes. Les requêtes ont confirmé `/` et `/index` en 200, `/bonjour` avec `Inconnu`, `/bonjour/Alice` en 200, `/bonjour/35` en 404 et POST `/bonjour/Alice` en 405. Après correction de la commande de serveur documentée, une seconde passe a rejoué ces contrôles avec succès. Aucun `vendor/` ni `var/` n'est livré.
+
+`indexter()` et `/calcul/18` restent non implémentés : la suite du sujet est absente et aucun comportement n'a été inventé.
 
 ## 1. Méthode et état des sources
 
