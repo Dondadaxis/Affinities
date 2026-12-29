@@ -7,7 +7,7 @@
 
 ## Addendum ultérieur — stack TP2 séparée
 
-Le code de la stack TP2 est livré dans [`TP2/mon_projet_docker`](../../TP2/mon_projet_docker/README.md), avec sa propre copie de `apptuteur`, séparément du livrable Affinités.
+Le code de la stack TP2 est livré dans [`TP2/mon_projet_docker`](../../TP2/mon_projet_docker/README.md), séparément du livrable Affinités. Son dossier `apptuteur` est une ancienne archive de travail TP4/TP5 avec un dépôt Git imbriqué et des modifications locales, conservée sans écrasement pour démontrer la stack. Les versions de référence sont les applications séparées [`TP3`](../../TP3/apptuteur/README.md), [`TP4`](../../TP4/apptuteur/README.md) et [`TP5`](../../TP5/apptuteur/README.md). Dans l'archive, `vendor/`, `var/` et `.env.local` sont ignorés et non suivis par Git ; ils restent sur disque comme artefacts locaux et ne doivent pas être commités.
 
 - Le `docker-compose.yml` séparé est aligné sur la stack validée ; le champ `version`, obsolète, a été retiré.
 - Un `README.md` racine documente le démarrage, l'arrêt, la conservation du volume et le conflit de noms de conteneurs et de ports avec Affinités.
