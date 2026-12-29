@@ -5,13 +5,13 @@ Prototype Symfony 6.4 réalisé pour préparer le projet Affinités. Il contient
 - le TP4 complet : tuteurs, étudiants, sujets, tris, filtres, macros, formulaire manuel, bundle de debug et filtres Twig personnalisés ;
 - le TP5 complet : entité `Profil`, migrations MySQL, commande de chargement, CRUD, validation, CSRF, recherche, accroche, désactivation, suppression et tri.
 
-La partie 1 du projet Affinités (profil courant en session) est implémentée et testée. Les cœurs, matchs, la découverte et les statistiques restent à implémenter.
+Les parties 1 et 2 du projet Affinités (profil courant en session, envoi de cœurs et détection d’un match réciproque) sont implémentées et testées. Les pages « Mes cœurs », la découverte et les statistiques restent à implémenter.
 
 ## Comptes rendus
 
 - [TP4 — Templates Twig](../comptes-rendus/TP4-Twig.md) : réponses aux questions, choix d’implémentation et preuves de tests.
 - [TP5 — Doctrine](../comptes-rendus/TP5-Doctrine.md) : configuration, migrations, CRUD, validations et preuves de tests.
-- [Projet Affinités — suivi](../comptes-rendus/Projet-Affinites.md) : état d’avancement, choix de session et preuves de la partie 1.
+- [Projet Affinités — suivi](../comptes-rendus/Projet-Affinites.md) : état d’avancement, choix de session, cœurs et preuves des parties 1 et 2.
 
 ## Démarrage
 
@@ -66,6 +66,7 @@ La commande `app:charger-profils` est idempotente : elle fournit 10 profils maje
 | `sujet_index` | GET | `/sujets` | Sujets et filtre par entreprise |
 | `profil_index` | GET | `/profils` | Liste, recherche et tri de profils |
 | `profil_show` | GET | `/profils/{id}` | Fiche profil |
+| `coeur_envoyer` | POST | `/profils/{id}/coeur` | Envoyer un cœur et détecter un match réciproque |
 | `profil_nouveau` | GET, POST | `/profils/nouveau` | Création d’un profil |
 | `profil_modifier` | GET, POST | `/profils/{id}/modifier` | Modification d’un profil |
 | `profil_desactiver` | POST | `/profils/{id}/desactiver` | Masquer le profil sans supprimer sa ligne |
@@ -78,6 +79,8 @@ La liste à jour peut être affichée avec `php bin/console debug:router`.
 - Les formulaires restent manuels, comme demandé dans les TP. Tous les POST sont protégés par un jeton CSRF.
 - Les succès utilisent le motif Post/Redirect/Get et des messages flash.
 - Le profil courant est référencé par `profil_id` en session puis rechargé en base pour vérifier son existence et son statut actif.
+- `Coeur` relie un émetteur et un destinataire par deux relations `ManyToOne` obligatoires. Le couple est unique et les suppressions de profils se propagent aux cœurs.
+- L’envoi d’un cœur utilise POST et un jeton CSRF propre au destinataire. Les auto-envois, doublons et profils absents ou inactifs sont refusés ; un cœur inverse déclenche le message de match.
 - Les changements de profil utilisent POST et un jeton CSRF dédié, car ils modifient le contexte de navigation même sans écriture SQL.
 - Les tris et filtres reçus par l’URL sont comparés à des listes blanches.
 - L’âge d’un profil est calculé depuis `dateNaissance` ; il n’est pas stocké.
@@ -102,4 +105,6 @@ php bin/console app:charger-profils
 composer audit --no-interaction
 ```
 
-Les parcours HTTP ont été vérifiés : pages et filtres, erreurs 404, échappement Twig, filtres personnalisés, tris par pseudo et date, accroche, création et modification, désactivation logique, suppression définitive, refus d’un mineur, d’une date future ou normalisée, pseudo dupliqué et jeton CSRF invalide. Les tests sont nettoyés ensuite : la base conserve 10 profils fictifs actifs. Après mise à jour dans les contraintes Symfony 6.4, `composer audit` ne signale aucune vulnérabilité connue.
+Les parcours HTTP ont été vérifiés : pages et filtres, erreurs 404, échappement Twig, filtres personnalisés, tris par pseudo et date, accroche, création et modification, désactivation logique, suppression définitive, refus d’un mineur, d’une date future ou normalisée, pseudo dupliqué et jeton CSRF invalide.
+
+Pour la partie 2, les tests couvrent le POST seul, le CSRF, l’absence de profil courant, l’auto-envoi, le doublon applicatif et SQL, le match réciproque, les destinataires absents ou inactifs et les suppressions en cascade. Les tests sont nettoyés ensuite : la base conserve 10 profils fictifs actifs et aucun cœur de test. Après mise à jour dans les contraintes Symfony 6.4, `composer audit` ne signale aucune vulnérabilité connue.

@@ -15,6 +15,9 @@
     </section>
 
     <div class="actions">
+        {% if profilCourant and profilCourant.id != profil.id %}
+            {{ include('profil/_bouton_coeur.html.twig', {profil: profil}) }}
+        {% endif %}
         <a class="bouton" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
         <form method="post" action="{{ path('profil_desactiver', {id: profil.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('profil_desactiver_' ~ profil.id) }}">

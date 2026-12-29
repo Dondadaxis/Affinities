@@ -4,7 +4,8 @@
 
 - Étape 0 : socle Symfony/Doctrine, CRUD des profils, migrations et 10 profils fictifs disponibles.
 - Partie 1 : **terminée et testée** — choix d’un profil courant en session et déconnexion.
-- Parties 2 à 6 : cœurs, matchs, découverte, statistiques et vérification finale **à implémenter**.
+- Partie 2 : **terminée et testée** — entité `Coeur`, migration, envoi en POST, refus métier et détection d’un match réciproque.
+- Parties 3 à 6 : pages « Mes cœurs », découverte, statistiques et vérification finale **à implémenter**.
 
 Ce choix de profil est un outil de démonstration : il ne constitue ni une authentification ni une protection des comptes. Toute personne peut choisir n’importe quel profil actif.
 
@@ -62,6 +63,58 @@ Les tests ont été exécutés avec `curl`, un jar de cookies et les jetons CSRF
 | Déconnexion valide | HTTP 302 vers `/demo/connexion`, flash affiché et retour à l’état initial |
 | Nettoyage | Base inchangée : 10 profils, aucune ligne de test conservée |
 
+## Partie 2 — Envoyer un cœur
+
+### Entité et migration
+
+L’entité `Coeur` possède deux relations `ManyToOne` obligatoires vers `Profil` : `emetteur` et `destinataire`. Les deux colonnes de jointure sont `nullable: false` et utilisent `onDelete: 'CASCADE'`. La propriété `dateEnvoi` est un `datetime_immutable` initialisé par le constructeur avec `new \DateTimeImmutable()`.
+
+La contrainte `coeur_unique` porte sur le couple (`emetteur_id`, `destinataire_id`). Elle complète le contrôle applicatif : même si deux requêtes concurrentes dépassent le contrôle du contrôleur, la base refuse le second doublon.
+
+La migration `Version20261229112918` crée la table, les deux clés étrangères et l’index unique. L’inspection avec `SHOW CREATE TABLE coeur` confirme la présence de `coeur_unique` et des deux `ON DELETE CASCADE`. Cette vérification SQL a été exécutée ; le rendu graphique de phpMyAdmin n’a pas été contrôlé.
+
+### Route et formulaire
+
+| Nom | Méthode | Chemin | Rôle |
+|---|---|---|---|
+| `coeur_envoyer` | POST | `/profils/{id}/coeur` | Envoyer un cœur au profil actif désigné |
+
+Le fragment `profil/_bouton_coeur.html.twig` contient un formulaire POST et un jeton `csrf_token('coeur_envoyer_' ~ profil.id)`. Il est inclus dans `profil/show.html.twig` uniquement si un profil courant actif existe et si son identifiant diffère de celui de la fiche.
+
+`CoeurController::envoyer()` applique les contrôles dans l’ordre demandé : jeton CSRF, profil courant, destinataire existant et actif, refus de l’auto-envoi, refus du doublon, puis `persist()` et `flush()`. Une recherche du cœur inverse après l’écriture choisit le message « C’est un match avec … ! » ou « Cœur envoyé ». Tous les refus métier redirigent avec un message flash sans écriture ; un jeton invalide produit HTTP 403 et un destinataire absent ou inactif produit HTTP 404.
+
+### Réponses aux questions de l’énoncé
+
+**Quel est le type PHP de `$emetteur` ?** C’est un objet `?Profil`, pas un entier. Doctrine convertit cet objet en colonne SQL `emetteur_id INT NOT NULL`. Dans l’autre sens, il peut reconstruire la référence vers l’objet `Profil`.
+
+**Que devient la relation dans phpMyAdmin ?** Les propriétés `emetteur` et `destinataire` deviennent deux colonnes de clés étrangères vers `profil(id)`. L’index unique empêche deux lignes avec le même couple. Grâce aux cascades, supprimer définitivement un profil supprime aussi les cœurs qu’il a émis et ceux qu’il a reçus.
+
+**Que compare `findOneBy()` avec des objets `Profil` ?** Doctrine utilise les identifiants des objets pour construire les comparaisons SQL sur les clés étrangères. Il ne compare pas les instances PHP entre elles.
+
+**Pourquoi ne pas utiliser un lien GET ?** L’envoi modifie la base. Un GET pourrait être déclenché par un préchargement, un robot ou une page tierce, et un rechargement pourrait répéter l’action. POST exprime une action volontaire ; le jeton CSRF vérifie son origine et l’unicité en base bloque les doublons.
+
+### Preuves de tests de la partie 2
+
+Les tests HTTP ont utilisé `curl`, des jars de cookies et les jetons réellement rendus par les formulaires. Des profils temporaires ont servi aux cas 404 et aux cascades.
+
+| Vérification | Résultat obtenu |
+|---|---|
+| `GET /profils/2/coeur` | HTTP 405 : envoi réservé à POST |
+| Jeton CSRF invalide | HTTP 403, nombre de cœurs inchangé |
+| Bouton sans profil courant ou sur sa propre fiche | Formulaire absent |
+| Bouton sur la fiche d’un autre profil | Formulaire POST et jeton présents |
+| Envoi sans profil courant avec jeton valide | HTTP 302 vers le choix du profil, flash explicite, aucune écriture |
+| Auto-envoi avec jeton valide | Message de refus, aucune ligne ajoutée |
+| Lune29 vers Pixel35 | HTTP 302, message de succès, une ligne avec `date_envoi` renseignée |
+| Second envoi identique | Message « déjà envoyé », toujours une seule ligne |
+| Insertion SQL du même couple | Erreur de doublon refusée par `coeur_unique` |
+| Pixel35 vers Lune29 après le premier envoi | Message de match, deux lignes réciproques |
+| Destinataire supprimé ou désactivé après rendu du jeton | HTTP 404, aucune écriture |
+| Suppression d’un profil avec cœurs émis et reçus | Les deux relations sont supprimées par cascade |
+| Nettoyage | 10 profils actifs, 0 cœur et 0 profil temporaire |
+
+La validation finale passe également : syntaxe de tous les fichiers PHP, 17 templates Twig, 10 fichiers YAML, mapping et schéma Doctrine, route `coeur_envoyer`, et HTTP 200 sur `/`, `/demo/connexion`, `/profils`, `/profils/1` et `/tuteurs`.
+
 ## Prochaine étape
 
-Partie 2 : créer l’entité `Coeur` avec ses deux relations `ManyToOne` vers `Profil`, générer la migration, puis implémenter l’envoi d’un cœur avec les refus « soi-même » et « déjà envoyé », ainsi que la détection d’un match réciproque.
+Partie 3 : ajouter la page « Mes cœurs », faire apparaître les matchs, permettre le retrait d’un cœur avec contrôle de propriété et afficher les badges de relation.

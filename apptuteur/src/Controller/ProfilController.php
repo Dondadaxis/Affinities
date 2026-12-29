@@ -41,10 +41,13 @@ class ProfilController extends AbstractController
     }
 
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, ProfilRepository $repo): Response
+    public function show(int $id, Request $request, ProfilRepository $repo): Response
     {
+        $profil = $this->trouverProfil($id, $repo);
+
         return $this->render('profil/show.html.twig', [
-            'profil' => $this->trouverProfil($id, $repo),
+            'profil' => $profil,
+            'profilCourant' => $this->profilCourant($request, $repo),
         ]);
     }
 
