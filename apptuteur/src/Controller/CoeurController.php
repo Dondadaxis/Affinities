@@ -68,6 +68,59 @@ class CoeurController extends AbstractController
         return $this->redirectToRoute('profil_show', ['id' => $cible->getId()]);
     }
 
+    #[Route('/mes-coeurs', name: 'coeur_mes_coeurs', methods: ['GET'])]
+    public function mesCoeurs(Request $request, ProfilRepository $profils, CoeurRepository $coeurs): Response
+    {
+        $moi = $this->profilCourant($request, $profils);
+        if ($moi === null) {
+            $this->addFlash('error', "Choisissez d'abord un profil.");
+
+            return $this->redirectToRoute('demo_connexion');
+        }
+
+        return $this->render('coeur/mes_coeurs.html.twig', [
+            'matchs' => $coeurs->findMatchs($moi),
+            'envoyes' => $coeurs->findBy(['emetteur' => $moi], ['dateEnvoi' => 'DESC']),
+            'recus' => $coeurs->findBy(['destinataire' => $moi], ['dateEnvoi' => 'DESC']),
+        ]);
+    }
+
+    #[Route('/coeurs/{id<\d+>}/retirer', name: 'coeur_retirer', methods: ['POST'])]
+    public function retirer(
+        int $id,
+        Request $request,
+        ProfilRepository $profils,
+        CoeurRepository $coeurs,
+        EntityManagerInterface $em
+    ): Response {
+        if (!$this->isCsrfTokenValid('coeur_retirer_'.$id, $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $moi = $this->profilCourant($request, $profils);
+        if ($moi === null) {
+            $this->addFlash('error', "Choisissez d'abord un profil.");
+
+            return $this->redirectToRoute('demo_connexion');
+        }
+
+        $coeur = $coeurs->find($id);
+        if ($coeur === null) {
+            throw $this->createNotFoundException('Cœur introuvable.');
+        }
+
+        if ($coeur->getEmetteur()?->getId() !== $moi->getId()) {
+            throw $this->createAccessDeniedException('Vous ne pouvez retirer que vos propres cœurs.');
+        }
+
+        $em->remove($coeur);
+        $em->flush();
+
+        $this->addFlash('success', 'Le cœur a été retiré.');
+
+        return $this->redirectToRoute('coeur_mes_coeurs');
+    }
+
     private function profilCourant(Request $request, ProfilRepository $profils): ?Profil
     {
         $id = $request->getSession()->get('profil_id');

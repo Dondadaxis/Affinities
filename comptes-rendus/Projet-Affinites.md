@@ -5,7 +5,8 @@
 - Étape 0 : socle Symfony/Doctrine, CRUD des profils, migrations et 10 profils fictifs disponibles.
 - Partie 1 : **terminée et testée** — choix d’un profil courant en session et déconnexion.
 - Partie 2 : **terminée et testée** — entité `Coeur`, migration, envoi en POST, refus métier et détection d’un match réciproque.
-- Parties 3 à 6 : pages « Mes cœurs », découverte, statistiques et vérification finale **à implémenter**.
+- Partie 3 : **terminée et testée** — page « Mes cœurs », matchs, badges de relation et retrait sécurisé.
+- Parties 4 à 6 : découverte, statistiques et vérification finale **à implémenter**.
 
 Ce choix de profil est un outil de démonstration : il ne constitue ni une authentification ni une protection des comptes. Toute personne peut choisir n’importe quel profil actif.
 
@@ -115,6 +116,56 @@ Les tests HTTP ont utilisé `curl`, des jars de cookies et les jetons réellemen
 
 La validation finale passe également : syntaxe de tous les fichiers PHP, 17 templates Twig, 10 fichiers YAML, mapping et schéma Doctrine, route `coeur_envoyer`, et HTTP 200 sur `/`, `/demo/connexion`, `/profils`, `/profils/1` et `/tuteurs`.
 
+## Partie 3 — Mes cœurs et les matchs
+
+### Page et requêtes
+
+| Nom | Méthode | Chemin | Rôle |
+|---|---|---|---|
+| `coeur_mes_coeurs` | GET | `/mes-coeurs` | Afficher les matchs, les cœurs envoyés et les cœurs reçus |
+| `coeur_retirer` | POST | `/coeurs/{id}/retirer` | Retirer un cœur envoyé par le profil courant |
+
+Sans profil courant actif, `mesCoeurs()` redirige vers `demo_connexion` avec un message flash. Sinon, les cœurs envoyés et reçus sont lus avec `findBy()` et triés par `dateEnvoi` décroissant. `CoeurRepository::findMatchs()` utilise une auto-jointure de `Coeur` pour ne retenir que les cœurs envoyés dont l’inverse existe.
+
+Le template `coeur/mes_coeurs.html.twig` présente trois sections, chacune avec une boucle `for/else` et la carte `profil/_carte.html.twig`. Les dates sont affichées et seuls les cœurs envoyés ont un formulaire de retrait. Le lien « Mes cœurs » est ajouté au menu uniquement dans le bloc de profil connecté.
+
+### Retrait et état de la relation
+
+`retirer()` vérifie le jeton `coeur_retirer_{id}`, recharge le profil courant et le cœur, puis contrôle que l’émetteur est bien le profil courant. Un cœur absent produit HTTP 404, une propriété incorrecte HTTP 403. La suppression utilise `remove()` puis `flush()`, suivie d’un message flash et d’une redirection vers `coeur_mes_coeurs`.
+
+Dans `ProfilController::show()`, deux recherches calculent `envoye` et `recu` ; `match` vaut `envoye && recu`. Le template affiche le badge correspondant et ne montre le bouton d’envoi que si `not envoye`. Ainsi, un cœur reçu seul laisse le bouton disponible pour créer un match, tandis qu’un cœur déjà envoyé le masque.
+
+### Réponses aux questions de l’énoncé
+
+**Que représentent `c` et `r` ?** `c` est le cœur candidat, envoyé par le profil courant. `r` est le cœur réciproque joint à `c`. La condition inverse les rôles : `r.emetteur = c.destinataire` et `r.destinataire = c.emetteur`. Elle recherche donc le trajet opposé, et non une seconde copie du même envoi. Le filtre `c.emetteur = :moi` permet à chaque profil de voir ses propres matchs.
+
+**Que fait Twig avec `coeur.destinataire.pseudo` ?** Twig appelle `getDestinataire()` puis `getPseudo()`. Si le profil n’est pas déjà dans le map d’identité Doctrine, la relation ManyToOne est chargée paresseusement au moment de l’affichage.
+
+**Combien de requêtes la page exécute-t-elle ?** Avec le jeu mesuré de un match, deux cœurs envoyés et deux cœurs reçus, le journal général MySQL a compté **7 requêtes** : une pour recharger le profil courant, trois pour les listes et trois chargements paresseux de profils. Le map d’identité évite de recharger un profil déjà rencontré. Ce nombre dépend du jeu de données. La mesure a été faite avec le journal MySQL, puis celui-ci a été désactivé ; la barre de debug Symfony n’était pas activée.
+
+**Pourquoi vérifier l’émetteur côté serveur ?** Masquer un bouton ne protège pas une route : un client peut forger ou rejouer une requête et les identifiants sont énumérables. Le CSRF vérifie l’origine du formulaire, pas le droit de supprimer la ligne. Le contrôle de l’identifiant de l’émetteur dans `retirer()` constitue donc la véritable autorisation.
+
+### Preuves de tests de la partie 3
+
+| Vérification | Résultat obtenu |
+|---|---|
+| `/mes-coeurs` sans profil courant | HTTP 302 vers le choix du profil et lien masqué |
+| Page sans aucun cœur | HTTP 200, trois sections et trois messages `else` |
+| Jeu de quatre cœurs | Matchs, envoyés et reçus corrects, tris décroissants |
+| Boutons de retrait | Deux sur les cœurs envoyés, aucun sur les cœurs reçus |
+| Match réciproque | Visible dans les pages des deux profils |
+| Fiches profil | Badges match, envoyé et reçu corrects ; bouton masqué seulement après envoi |
+| `GET /coeurs/{id}/retirer` | HTTP 405, aucune suppression |
+| Jeton de retrait invalide | HTTP 403, aucune suppression |
+| Retrait du cœur d’un autre profil avec jeton valide | HTTP 403, aucune suppression |
+| Cœur absent avec jeton valide | HTTP 404 |
+| Retrait de son propre cœur | Ligne supprimée, flash et HTTP 302 vers `/mes-coeurs` |
+| Retrait d’un côté d’un match | Match disparu chez les deux profils, badges mis à jour |
+| Mesure SQL | 7 requêtes pour 1 match, 2 envoyés et 2 reçus |
+| Nettoyage | 10 profils actifs et 0 cœur de test |
+
+La validation finale passe : syntaxe de tous les fichiers PHP, 18 templates Twig, 10 fichiers YAML, injection du conteneur, mapping et schéma Doctrine. Les pages principales répondent HTTP 200, ainsi que `/mes-coeurs` avec un profil connecté.
+
 ## Prochaine étape
 
-Partie 3 : ajouter la page « Mes cœurs », faire apparaître les matchs, permettre le retrait d’un cœur avec contrôle de propriété et afficher les badges de relation.
+Partie 4 : ajouter « Découvrir », exclure soi-même et les destinataires déjà contactés, puis valider les filtres de ville et d’âge.

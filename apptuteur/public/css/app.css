@@ -242,3 +242,35 @@ button.bouton-danger {
 .form-session button {
     padding: 0.35rem 0.6rem;
 }
+
+.section-coeurs {
+    margin-bottom: 2rem;
+}
+
+.coeur-item {
+    padding: 1rem;
+    border: 1px solid #d9e2ec;
+    border-radius: 0.4rem;
+    background: #fff;
+}
+
+.coeur-item .carte {
+    padding: 0;
+    border: 0;
+}
+
+.coeur-item .carte h2 {
+    margin-top: 0;
+}
+
+.coeur-meta {
+    margin: 0.7rem 0 0;
+}
+
+.coeur-meta p {
+    margin: 0 0 0.5rem;
+}
+
+.coeur-meta form {
+    margin: 0;
+}

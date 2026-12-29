@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Profil;
+use App\Repository\CoeurRepository;
 use App\Repository\ProfilRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -41,13 +42,24 @@ class ProfilController extends AbstractController
     }
 
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, Request $request, ProfilRepository $repo): Response
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurs): Response
     {
         $profil = $this->trouverProfil($id, $repo);
+        $moi = $this->profilCourant($request, $repo);
+        $envoye = false;
+        $recu = false;
+
+        if ($moi !== null) {
+            $envoye = $coeurs->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]) !== null;
+            $recu = $coeurs->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]) !== null;
+        }
 
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
-            'profilCourant' => $this->profilCourant($request, $repo),
+            'profilCourant' => $moi,
+            'envoye' => $envoye,
+            'recu' => $recu,
+            'match' => $envoye && $recu,
         ]);
     }
 

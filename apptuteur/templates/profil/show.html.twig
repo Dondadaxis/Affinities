@@ -5,6 +5,18 @@
 {% block body %}
     {{ include('profil/_carte.html.twig', {profil: profil}) }}
 
+    {% if match or envoye or recu %}
+        <p>
+            {% if match %}
+                <span class="badge badge-success">C'est un match !</span>
+            {% elseif envoye %}
+                <span class="badge badge-info">Vous lui avez envoyé un cœur</span>
+            {% elseif recu %}
+                <span class="badge badge-warning">Ce profil vous a envoyé un cœur</span>
+            {% endif %}
+        </p>
+    {% endif %}
+
     <section class="carte">
         <h2>Présentation</h2>
         {% if profil.accroche %}
@@ -15,7 +27,7 @@
     </section>
 
     <div class="actions">
-        {% if profilCourant and profilCourant.id != profil.id %}
+        {% if profilCourant and profilCourant.id != profil.id and not envoye %}
             {{ include('profil/_bouton_coeur.html.twig', {profil: profil}) }}
         {% endif %}
         <a class="bouton" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
