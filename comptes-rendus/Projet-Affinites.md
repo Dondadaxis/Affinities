@@ -7,7 +7,8 @@
 - Partie 2 : **terminée et testée** — entité `Coeur`, migration, envoi en POST, refus métier et détection d’un match réciproque.
 - Partie 3 : **terminée et testée** — page « Mes cœurs », matchs, badges de relation et retrait sécurisé.
 - Partie 4 : **terminée et testée** — page « Découvrir », exclusions et filtres de ville et d’âge.
-- Parties 5 et 6 : finitions Twig, statistiques et vérification finale **à implémenter**.
+- Partie 5 : **terminée et testée** — finitions Twig et statistiques des profils et des cœurs.
+- Partie 6 : vérification finale et livraison **à finaliser**.
 
 Ce choix de profil est un outil de démonstration : il ne constitue ni une authentification ni une protection des comptes. Toute personne peut choisir n’importe quel profil actif.
 
@@ -213,6 +214,42 @@ Le template `profil/decouvrir.html.twig` contient le formulaire GET avec les cha
 
 La validation passe avec 19 templates Twig, 10 fichiers YAML, le conteneur Symfony et le mapping/schéma Doctrine. `/decouvrir` répond HTTP 200 avec un profil connecté.
 
+## Partie 5 — Finitions Twig et statistiques
+
+### Finitions des vues
+
+Le menu utilise la route courante pour appliquer la classe `actif`, y compris sur « Découvrir » et « Statistiques ». La carte `profil/_carte.html.twig` affiche désormais `profil.description|slice(0, 80)` et ajoute une ellipse uniquement si `profil.description|length > 80`.
+
+La feuille `public/css/app.css`, déjà liée depuis `base.html.twig` avec `asset()`, style les cartes, badges, tableaux et messages flash sans framework CSS. L’audit des templates n’a trouvé aucun lien ou action en dur et aucun calcul métier dans Twig. Seuls `base.html.twig` et les fragments (`_carte`, `_bouton_coeur`, `_formulaire`, `_tuteur_card` et `macros/ui`) n’étendent pas le layout, ce qui est attendu.
+
+### Page de statistiques
+
+| Nom | Méthode | Chemin | Rôle |
+|---|---|---|---|
+| `stats_index` | GET | `/statistiques` | Afficher les compteurs et classements |
+
+`StatistiqueController` transmet le nombre de profils actifs, le nombre total de cœurs, les profils actifs par ville et les trois profils ayant reçu le plus de cœurs. `ProfilRepository::compterParVille()` groupe les profils actifs par ville. `CoeurRepository::lesPlusAimes()` joint le destinataire, groupe par identifiant et pseudo, trie par nombre décroissant puis pseudo, et applique `setMaxResults(3)`.
+
+Le template `statistique/index.html.twig` présente deux compteurs et deux tableaux avec des messages lorsqu’ils sont vides. Les tris secondaires par ville ou pseudo rendent les égalités déterministes.
+
+**Pourquoi `ligne.ville` fonctionne-t-il avec un tableau ?** L’opérateur d’attribut Twig recherche d’abord la clé correspondante dans un tableau. Pour une ligne issue de `getArrayResult()`, `ligne.ville` est donc équivalent à `ligne['ville']`. Sur un objet, Twig rechercherait au contraire une propriété ou une méthode comme `getVille()`.
+
+### Preuves de tests de la partie 5
+
+| Vérification | Résultat obtenu |
+|---|---|
+| Statistiques initiales | 10 profils actifs, 0 cœur, Brest 4, Quimper 3, Rennes 3 |
+| Description de 80 caractères | Texte complet, aucune ellipse |
+| Description de 81 caractères | 80 caractères suivis d’une ellipse |
+| Description Unicode de 81 caractères | 80 caractères accentués conservés, puis ellipse |
+| Profil actif et inactif temporaires | Compteur 11 et Brest 5 ; l’inactif est ignoré |
+| Dix cœurs avec classement 4/3/2/1 | Pixel35 4, Lune29 3, Maree29 2 ; Boreale 1 exclue par la limite |
+| Cohérence SQL | Compteurs et classement identiques aux requêtes directes |
+| Audit Twig | Aucun lien en dur ni calcul métier ; fragments identifiés |
+| Nettoyage | 10 profils actifs et 0 cœur de test |
+
+La validation passe pour tous les fichiers PHP, 20 templates Twig, 10 fichiers YAML, le conteneur et le schéma Doctrine. `/statistiques` répond HTTP 200.
+
 ## Prochaine étape
 
-Partie 5 : limiter les descriptions dans les cartes, vérifier les finitions Twig et ajouter les statistiques des profils et des cœurs.
+Partie 6 : rejouer tous les scénarios de vérification, contrôler les compteurs finaux et compléter le README de livraison.

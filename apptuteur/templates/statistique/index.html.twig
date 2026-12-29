@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Statistiques</h1>
+
+    <div class="grille">
+        <section class="carte">
+            <h2>Profils actifs</h2>
+            <p><strong>{{ profilsActifs }}</strong></p>
+        </section>
+        <section class="carte">
+            <h2>Cœurs au total</h2>
+            <p><strong>{{ totalCoeurs }}</strong></p>
+        </section>
+    </div>
+
+    <section class="section-coeurs">
+        <h2>Profils actifs par ville</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ville</th>
+                    <th>Nombre de profils</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in villes %}
+                    <tr>
+                        <td>{{ ligne.ville }}</td>
+                        <td>{{ ligne.nombre }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="2">Aucun profil actif.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="section-coeurs">
+        <h2>Profils ayant reçu le plus de cœurs</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Pseudo</th>
+                    <th>Cœurs reçus</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in plusAimes %}
+                    <tr>
+                        <td>{{ ligne.pseudo }}</td>
+                        <td>{{ ligne.nombre }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="2">Aucun cœur enregistré.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}
