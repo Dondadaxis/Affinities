@@ -1,7 +1,9 @@
-# TP5 – Bases de données avec Doctrine — Compte rendu
+# TP5 – Bases de données avec Doctrine — Compte rendu historique et addendum final
 
-**Projet :** `apptuteur` (fil conducteur « Affinités ») — **Date d'inspection :** 2026-12-29 (UTC), seconde passe intégrant les tests réalisés sur le livrable.
-**Environnement constaté :** conteneurs Docker en fonctionnement (`symfony_app` PHP 8.1-FPM, `symfony_web` nginx sur le port 8000, `symfony_db` MySQL, phpMyAdmin sur le port 8081), Symfony 6.4.53 (env `dev`).
+**Projet :** `apptuteur` (fil conducteur « Affinités ») — **Date d'inspection historique :** 2026-12-29 (UTC), seconde passe intégrant les tests réalisés sur le livrable.
+**Environnement constaté lors de l'inspection :** conteneurs Docker en fonctionnement (`symfony_app` PHP 8.1-FPM, `symfony_web` nginx sur le port 8000, `symfony_db` MySQL, phpMyAdmin sur le port 8081), Symfony 6.4.53 (env `dev`).
+
+> **Cadre temporel — à lire avant le corps du rapport.** Le corps de ce document est une inspection pédagogique antérieure au nettoyage `92d2270` et aux derniers ajouts du projet. Ses nombres de migrations, listes de routes et de fichiers, ainsi que ses références à `TuteurProvider`, décrivent cet instantané. Dans le livrable actuel, `TuteurProvider` et les contrôleurs des TP précédents ont été retirés, tandis que l'entité `Coeur` et une troisième migration ont été ajoutées pour Affinités. Les explications Doctrine sur `Profil` demeurent la réponse au TP5 ; l'addendum final, en fin de document, fait foi pour les compteurs et l'arborescence actuels.
 
 **Méthode et libellés de preuve** (texte uniquement) :
 
@@ -218,9 +220,9 @@ Le menu « Profils » est présent dans `templates/base.html.twig` (`path('profi
 
 `templates/profil/show.html.twig` **[Vérifié au rendu]** : carte du profil, section « Présentation » avec accroche (si présente) et description complète, date d'inscription formatée par le filtre `date` : `{{ profil.dateInscription|date('d/m/Y à H:i') }}` -> rendu réel « **29/12/2026 à 10:57** », lien « Retour à la liste », lien « Modifier » et formulaires POST « Désactiver » / « Supprimer définitivement » avec jetons CSRF propres.
 
-### 6. Comparaison avec `TuteurProvider`
+### 6. Comparaison historique avec `TuteurProvider` (fichier retiré du livrable actuel)
 
-**[Code]** `src/Service/TuteurProvider.php` retourne des **tableaux PHP associatifs** (`findAll(): array`, `find(int $id): ?array`) lus dans une constante de classe — aucune base, aucune persistance. `ProfilRepository` retourne des **objets** `Profil` hydratés par Doctrine depuis MySQL.
+**[Code — instantané historique]** Dans la version inspectée, `src/Service/TuteurProvider.php` retournait des **tableaux PHP associatifs** (`findAll(): array`, `find(int $id): ?array`) lus dans une constante de classe — aucune base, aucune persistance. `ProfilRepository` retourne, lui, des **objets** `Profil` hydratés par Doctrine depuis MySQL.
 
 On peut néanmoins écrire `profil.pseudo` dans Twig dans les deux cas car l'opérateur point est polymorphe : sur un tableau, il lit la **clé** `'pseudo'` ; sur un objet, il appelle le **getter** `getPseudo()` (ou `isPseudo()`/`hasPseudo()`, ou une propriété publique). La syntaxe est uniforme, mais la nature des données diffère : tableau en mémoire vs objet métier persistant.
 
@@ -427,3 +429,23 @@ Ces deux faits sont compatibles : le tri SQL sur `dateInscription` fonctionne co
 1. **Générateurs non rejoués dans le test de clone** : `make:entity` et `make:command` n'ont pas été utilisés, les fichiers ayant été écrits directement. `make:migration`, `doctrine:migrations:migrate` et `doctrine:database:create --if-not-exists` ont été exécutés pendant l'implémentation, mais pas relancés lors du test de clone.
 2. **phpMyAdmin graphique** : non ouvert ; la structure a été lue directement en SQL (`DESCRIBE`, `SHOW INDEX`), ce qui répond aux questions posées.
 3. **`mysql:latest` reste non épinglé** : le `serverVersion=26.7.0` déclaré dans `.env.local` correspond à la version constatée, mais le tag d'image `latest` peut évoluer et désynchroniser la version déclarée de la version réelle.
+
+---
+
+## Addendum de finalisation — état actuel vérifié
+
+**Date :** 29/12/2026. **Précédence :** cet addendum décrit le livrable après le nettoyage `92d2270` et prévaut sur les compteurs du corps historique, notamment les mentions de deux migrations.
+
+| Contrôle | Résultat observé dans l'état actuel |
+|---|---|
+| Migrations | 3 exécutées, 3 disponibles, 0 nouvelle ; version courante et dernière : `Version20261229112918` |
+| Schéma Doctrine | Mapping valide et base synchronisée avec le mapping (`doctrine:schema:validate`) |
+| Tables métier | `profil` et `coeur`, en plus de `doctrine_migration_versions` |
+| Référence TP4 | `src/Service/TuteurProvider.php` est absent ; la comparaison de la section 6 est historique |
+| Code du projet | Les entités `Profil` et `Coeur`, leurs repositories et les contrôleurs Affinités sont présents |
+| Routes du projet | `GET /`, `/profils`, `/demo/connexion` et `/statistiques` répondent **200** |
+| Données de démonstration | 10 profils et 0 cœur |
+
+La troisième migration et l'entité `Coeur` appartiennent aux développements ultérieurs du projet Affinités, pas à l'inventaire initial du TP5. Leurs relations, les matchs et les règles de suppression sont documentés dans `Projet-Affinites.md`.
+
+Aucune modification de code, de configuration ou de données métier n'a été faite lors de la rédaction de cet addendum.

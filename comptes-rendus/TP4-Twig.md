@@ -1,9 +1,12 @@
-# Compte rendu — TP4 : Les templates Twig
+# Compte rendu historique — TP4 : les templates Twig
 ### Héritage, inclusions, macros… et retour sur les formulaires du TP 1
 
 **Filière :** L3 MIAGE — Programmation Web (Symfony)
 **Projet :** `apptuteur` (dossier `Projet/apptuteur`)
-**Date des vérifications :** 29/12/2026.
+**Date des vérifications historiques :** 29/12/2026.
+**Addendum d'état actuel :** 29/12/2026, en fin de document.
+
+> **Cadre temporel — à lire avant le corps du rapport.** Le corps ci-dessous conserve les preuves de l'exercice telles qu'elles ont été observées avant le nettoyage `92d2270`. Il décrit notamment `TuteurProvider`, les contrôleurs Tuteur/Etudiant/Sujet/Form, les filtres `initiales`/`tel` et les routes `/bonjour`, `/tuteurs`, `/sujets`, `/etudiants`. Ces éléments ont ensuite été retirés intentionnellement du livrable Affinités pour respecter le périmètre du projet. Les verbes au présent dans le corps se rapportent donc à cet instantané pédagogique, pas à l'arborescence actuelle. L'addendum final fait foi pour l'état actuel.
 
 ---
 
@@ -480,3 +483,22 @@ Commandes réellement exécutées dans `symfony_app` (`docker exec symfony_app b
 8. **Persistance du formulaire** : hors périmètre — le code indique explicitement une validation sans enregistrement en base (Doctrine introduit au TP suivant).
 
 Les écarts d'implémentation par rapport au sujet (sans être des points « non vérifiés ») sont signalés **[Écart]** dans le corps du rapport : formulation du message « Inconnu », `default('-')` au lieu de `'—'`, compteur basé sur `tuteurs|length`, indicateur de tri textuel `(asc)/(desc)` au lieu de flèches graphiques, liens de navigation tous branchés + lien Profils, page d'accueil `/` et `/index`, tri des sujets dans le contrôleur, protection CSRF ajoutée manuellement, texte du flash et classe `flash-succes`, `COMPETENCES` exposée par le provider.
+
+---
+
+## Addendum de finalisation — état actuel vérifié
+
+**Date :** 29/12/2026. **Précédence :** cet addendum décrit le livrable après le nettoyage `92d2270` et prévaut sur les inventaires de fichiers et de routes du corps historique.
+
+| Contrôle | Résultat observé dans l'état actuel |
+|---|---|
+| Anciens fichiers TP4 | `TuteurController`, `EtudiantController`, `SujetController`, `FormController`, `TuteurProvider`, `AppExtension` et `templates/main/bonjour.html.twig` sont absents |
+| Anciennes routes TP | `GET /bonjour`, `/tuteurs`, `/sujets` et `/etudiants` répondent **404** : leur retrait est volontaire, pas une régression |
+| Routes du projet | `GET /`, `/profils`, `/demo/connexion` et `/statistiques` répondent **200** |
+| Templates actuels | 11 fichiers Twig ; `lint:twig templates` réussit |
+| Filtres Twig maison | `initiales` et `tel` n'apparaissent plus dans `debug:twig` |
+| Données de démonstration | 10 profils et 0 cœur |
+
+Les annexes A et B ci-dessus restent des preuves de l'exercice historique. Elles ne constituent plus une liste d'URL à tester sur le livrable actuel. Les notions Twig expliquées dans ce rapport restent applicables aux templates Affinités ; les fonctionnalités et les routes effectivement livrées sont documentées dans `Projet-Affinites.md`.
+
+Aucun code, template ou paramètre applicatif n'a été modifié lors de la rédaction de cet addendum.
