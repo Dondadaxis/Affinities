@@ -6,6 +6,11 @@ use App\Repository\ProfilRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Représente un profil de démonstration et son état de visibilité.
+ *
+ * L'âge est calculé à partir de la date de naissance plutôt que stocké en base.
+ */
 #[ORM\Entity(repositoryClass: ProfilRepository::class)]
 class Profil
 {
@@ -124,7 +129,9 @@ class Profil
     }
 
     /**
-     * L'âge est calculé à partir de la naissance : il n'est pas stocké en base.
+     * Calcule l'âge à la date du jour à partir de la date de naissance.
+     *
+     * @throws \LogicException Si la date de naissance n'a pas été renseignée.
      */
     public function getAge(): int
     {

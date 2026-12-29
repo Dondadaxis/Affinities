@@ -3,14 +3,30 @@
 {% block title %}Accueil - {{ parent() }}{% endblock %}
 
 {% block body %}
-    <h1>Affinités, le petit site de rencontres</h1>
-    <p>
-        Choisissez un profil, parcourez les autres profils et envoyez des cœurs :
-        lorsque deux profils se sont envoyé un cœur, c'est un match.
-    </p>
-    <ul>
-        <li><a href="{{ path('demo_connexion') }}">Choisir un profil</a></li>
-        <li><a href="{{ path('profil_index') }}">Parcourir les profils</a></li>
-        <li><a href="{{ path('profil_decouvrir') }}">Découvrir des profils</a></li>
-    </ul>
+    {# Hero : présentation du projet uniquement ; les trois cartes ci-dessous portent les accès aux parcours, sans doublon. #}
+    <section class="hero" aria-labelledby="hero-titre">
+        <h1 id="hero-titre">Affinités, le petit site de rencontres</h1>
+        <p class="hero-texte">
+            Choisissez un profil de démonstration, parcourez les autres profils et envoyez des cœurs.
+            Lorsque deux profils s'envoient mutuellement un cœur, c'est un match.
+        </p>
+    </section>
+
+    <div class="grille">
+        <article class="carte carte-action">
+            <h2>Choisir un profil</h2>
+            <p>Simulez une connexion avec un profil de démonstration, sans authentification.</p>
+            <a class="bouton" href="{{ path('demo_connexion') }}">Choisir un profil</a>
+        </article>
+        <article class="carte carte-action">
+            <h2>Parcourir les profils</h2>
+            <p>Recherchez par ville ou par pseudo et triez la liste des profils actifs.</p>
+            <a class="bouton" href="{{ path('profil_index') }}">Parcourir les profils</a>
+        </article>
+        <article class="carte carte-action">
+            <h2>Découvrir des profils</h2>
+            <p>Recevez des suggestions filtrées par ville et par âge, puis envoyez un cœur.</p>
+            <a class="bouton" href="{{ path('profil_decouvrir') }}">Découvrir des profils</a>
+        </article>
+    </div>
 {% endblock %}

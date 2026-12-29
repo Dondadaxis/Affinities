@@ -1,3 +1,4 @@
+# Si des variables sont interpolées, Compose lit Projet/.env ; Symfony Runtime lit séparément apptuteur/.env*.
 services:
   app:
     build: .  # Utilise le Dockerfile dans le même répertoire

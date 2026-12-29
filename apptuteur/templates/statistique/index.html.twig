@@ -5,62 +5,68 @@
 {% block body %}
     <h1>Statistiques</h1>
 
+    {# villes et plusAimes sont des tableaux associatifs issus de getArrayResult(), pas des entités. #}
+
     <div class="grille">
-        <section class="carte">
+        <section class="carte carte-stat">
             <h2>Profils actifs</h2>
-            <p><strong>{{ profilsActifs }}</strong></p>
+            <p class="compteur"><strong>{{ profilsActifs }}</strong></p>
         </section>
-        <section class="carte">
+        <section class="carte carte-stat">
             <h2>Cœurs au total</h2>
-            <p><strong>{{ totalCoeurs }}</strong></p>
+            <p class="compteur"><strong>{{ totalCoeurs }}</strong></p>
         </section>
     </div>
 
     <section class="section-coeurs">
         <h2>Profils actifs par ville</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Ville</th>
-                    <th>Nombre de profils</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for ligne in villes %}
+        <div class="table-defilant" tabindex="0" role="region" aria-label="Profils actifs par ville">
+            <table>
+                <thead>
                     <tr>
-                        <td>{{ ligne.ville }}</td>
-                        <td>{{ ligne.nombre }}</td>
+                        <th scope="col">Ville</th>
+                        <th scope="col">Nombre de profils</th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="2">Aucun profil actif.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for ligne in villes %}
+                        <tr>
+                            <td>{{ ligne.ville }}</td>
+                            <td>{{ ligne.nombre }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2">Aucun profil actif.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
 
     <section class="section-coeurs">
         <h2>Profils ayant reçu le plus de cœurs</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Pseudo</th>
-                    <th>Cœurs reçus</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for ligne in plusAimes %}
+        <div class="table-defilant" tabindex="0" role="region" aria-label="Profils ayant reçu le plus de cœurs">
+            <table>
+                <thead>
                     <tr>
-                        <td>{{ ligne.pseudo }}</td>
-                        <td>{{ ligne.nombre }}</td>
+                        <th scope="col">Pseudo</th>
+                        <th scope="col">Cœurs reçus</th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="2">Aucun cœur enregistré.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for ligne in plusAimes %}
+                        <tr>
+                            <td>{{ ligne.pseudo }}</td>
+                            <td>{{ ligne.nombre }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2">Aucun cœur enregistré.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
 {% endblock %}

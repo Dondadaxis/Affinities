@@ -3,21 +3,28 @@
 {% block title %}{{ profil.pseudo }} - {{ parent() }}{% endblock %}
 
 {% block body %}
-    {{ include('profil/_carte.html.twig', {profil: profil}) }}
+    <article class="carte fiche">
+        <h1>{{ profil.pseudo }}</h1>
+        <p><strong>Âge :</strong> {{ profil.age }} ans</p>
+        <p><strong>Ville :</strong> {{ profil.ville }}</p>
 
-    {% if match or envoye or recu %}
-        <p>
-            {% if match %}
-                <span class="badge badge-success">C'est un match !</span>
-            {% elseif envoye %}
-                <span class="badge badge-info">Vous lui avez envoyé un cœur</span>
-            {% elseif recu %}
-                <span class="badge badge-warning">Ce profil vous a envoyé un cœur</span>
-            {% endif %}
-        </p>
-    {% endif %}
+        {% if match or envoye or recu or bloque %}
+            <p class="fiche-badges">
+                {% if match %}
+                    <span class="badge badge-success">C'est un match !</span>
+                {% elseif envoye %}
+                    <span class="badge badge-info">Vous lui avez envoyé un cœur</span>
+                {% elseif recu %}
+                    <span class="badge badge-warning">Ce profil vous a envoyé un cœur</span>
+                {% endif %}
+                {% if bloque %}
+                    <span class="badge badge-warning">Vous avez bloqué ce profil</span>
+                {% endif %}
+            </p>
+        {% endif %}
+    </article>
 
-    <section class="carte">
+    <section class="carte fiche-presentation">
         <h2>Présentation</h2>
         {% if profil.accroche %}
             <p><strong>Accroche :</strong> {{ profil.accroche }}</p>
@@ -29,6 +36,13 @@
     <div class="actions">
         {% if profilCourant and profilCourant.id != profil.id and not envoye %}
             {{ include('profil/_bouton_coeur.html.twig', {profil: profil}) }}
+        {% endif %}
+        {# Le formulaire disparaît après blocage ; le contrôleur refuse aussi doublons et auto-blocage. #}
+        {% if profilCourant and profilCourant.id != profil.id and not bloque %}
+            <form method="post" action="{{ path('profil_bloquer', {id: profil.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('profil_bloquer_' ~ profil.id) }}">
+                <button type="submit" class="bouton-danger">Bloquer</button>
+            </form>
         {% endif %}
         <a class="bouton" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
         <form method="post" action="{{ path('profil_desactiver', {id: profil.id}) }}">

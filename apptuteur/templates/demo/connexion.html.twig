@@ -4,11 +4,11 @@
 
 {% block body %}
     <h1>Choisir un profil</h1>
-    <p>Outil de démonstration : ce choix simule une connexion, sans authentification ni protection des comptes.</p>
+    <p class="note">Outil de démonstration : ce choix simule une connexion, sans authentification ni protection des comptes.</p>
 
     <div class="grille">
         {% for profil in profils %}
-            <article class="carte">
+            <article class="carte carte-action">
                 <h2>{{ profil.pseudo }}</h2>
                 <p>{{ profil.age }} ans, {{ profil.ville }}</p>
                 <form method="post" action="{{ path('demo_choisir', {id: profil.id}) }}">
@@ -17,7 +17,7 @@
                 </form>
             </article>
         {% else %}
-            <p>Aucun profil actif.</p>
+            <p class="etat-vide">Aucun profil actif.</p>
         {% endfor %}
     </div>
 {% endblock %}

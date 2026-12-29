@@ -9,6 +9,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+/**
+ * Fournit le jeu initial de profils fictifs nécessaire à la démonstration.
+ */
 #[AsCommand(
     name: 'app:charger-profils',
     description: 'Charge dix profils fictifs majeurs sans créer de doublon.'
@@ -20,6 +23,9 @@ final class ChargerProfilsCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * Insère uniquement les pseudos absents et regroupe les écritures dans un seul flush.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Jeu de démonstration requis par le projet : 10 profils, 3 villes, tous majeurs.

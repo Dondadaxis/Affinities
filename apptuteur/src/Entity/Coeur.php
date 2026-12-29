@@ -6,6 +6,12 @@ use App\Repository\CoeurRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Représente un cœur envoyé d'un profil vers un autre.
+ *
+ * La contrainte d'unicité sur le couple émetteur/destinataire complète les contrôles applicatifs.
+ * Le couple est ordonné : les cœurs réciproques peuvent coexister et former un match.
+ */
 #[ORM\Entity(repositoryClass: CoeurRepository::class)]
 #[ORM\UniqueConstraint(name: 'coeur_unique', columns: ['emetteur_id', 'destinataire_id'])]
 class Coeur

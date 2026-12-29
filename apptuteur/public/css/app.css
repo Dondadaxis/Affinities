@@ -1,162 +1,386 @@
+/* ==========================================================================
+   Affinités — système de design
+   Direction « éditorial chaleureux » : fond crème #FAF7F5, surfaces blanches,
+   texte #292524, accent corail #A94438, accent clair #FCE8E4, bordures #E7DDD8.
+   Hiérarchie de l'accueil : la Hero constitue le premier niveau visuel
+   (titre affirmé, décor en CSS pur), les trois cartes d'action forment le
+   second niveau. Boutons en pilule, polices système uniquement, aucune image.
+   Les contrastes des couples texte/fond sont vérifiés (WCAG AA, 4,5:1) ;
+   les bordures de champs atteignent 3:1 (composants, WCAG 1.4.11).
+   ========================================================================== */
+
 :root {
     color-scheme: light;
-    font-family: Arial, sans-serif;
-    color: #1f2933;
-    background: #f5f7fa;
+
+    /* Couleurs */
+    --fond: #faf7f5;
+    --surface: #ffffff;
+    --texte: #292524;
+    --texte-secondaire: #6f655e;
+    --accent: #a94438;
+    --accent-fonce: #8c372e;
+    --accent-clair: #fce8e4;
+    --bordure: #e7ddd8;
+    --bordure-champ: #968174;
+    --tint: #f4ede9;
+    --succes-fond: #e9f3eb;
+    --succes-texte: #1f4d33;
+    --succes-bordure: #b9d8c4;
+    --erreur-fond: #fbeae8;
+    --erreur-texte: #7a2e23;
+    --erreur-bordure: #ecc4bd;
+    --warning-fond: #fbf3dc;
+    --warning-texte: #6b5310;
+    --warning-bordure: #ead9a8;
+    --danger: #8c2f23;
+
+    /* Typographie */
+    --police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Espacements */
+    --espace-1: 0.25rem;
+    --espace-2: 0.5rem;
+    --espace-3: 0.75rem;
+    --espace-4: 1rem;
+    --espace-5: 1.5rem;
+    --espace-6: 2rem;
+    --espace-7: 3rem;
+
+    /* Rayons et ombres */
+    --rayon-sm: 8px;
+    --rayon: 12px;
+    --rayon-lg: 16px;
+    --rayon-pilule: 999px;
+    --ombre: 0 1px 2px rgba(41, 37, 36, 0.06), 0 4px 12px rgba(41, 37, 36, 0.05);
+    --ombre-forte: 0 2px 4px rgba(41, 37, 36, 0.08), 0 10px 28px rgba(41, 37, 36, 0.1);
+
+    /* Mise en page */
+    --largeur-contenu: 1100px;
+    --cible-min: 44px;
 }
 
-* {
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    line-height: 1.5;
+    font-family: var(--police);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--texte);
+    background: var(--fond);
 }
 
+h1,
+h2,
+h3 {
+    margin: 0 0 var(--espace-3);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--texte);
+}
+
+h1 {
+    font-size: clamp(1.7rem, 1.35rem + 1.6vw, 2.2rem);
+    margin-bottom: var(--espace-4);
+}
+
+h2 {
+    font-size: 1.3rem;
+}
+
+h3 {
+    font-size: 1.05rem;
+}
+
+p {
+    margin: 0 0 var(--espace-4);
+}
+
+a {
+    color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--accent-fonce);
+}
+
+::selection {
+    background: var(--accent-clair);
+    color: var(--texte);
+}
+
+/* Indicateur de focus visible partout, y compris sur fond clair. */
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--rayon-sm);
+}
+
+/* Lien d'évitement : invisible hors focus clavier. */
+.lien-evitement {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    padding: var(--espace-3) var(--espace-4);
+    background: var(--surface);
+    color: var(--accent-fonce);
+    font-weight: 600;
+    border-radius: 0 0 var(--rayon-sm) 0;
+    box-shadow: var(--ombre-forte);
+}
+
+.lien-evitement:focus-visible {
+    left: 0;
+}
+
+/* Les transitions ne s'appliquent que si l'utilisateur accepte le mouvement. */
+@media (prefers-reduced-motion: no-preference) {
+    .carte,
+    .coeur-item,
+    .bouton,
+    button,
+    .liens a,
+    .actions a {
+        transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+}
+
+/* ---------- En-tête, navigation, pied ---------- */
+
 .entete {
-    background: #243b53;
+    background: var(--surface);
+    border-bottom: 1px solid var(--bordure);
+    box-shadow: var(--ombre);
 }
 
 .navigation,
 .contenu,
 .pied {
-    width: min(1100px, 92%);
+    width: min(var(--largeur-contenu), 92%);
     margin: 0 auto;
 }
 
 .navigation {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0;
+    gap: var(--espace-2) var(--espace-4);
+    padding: var(--espace-3) 0;
 }
 
-.navigation a {
-    color: #fff;
+.marque {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cible-min);
+    color: var(--accent);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     text-decoration: none;
+}
+
+.marque:hover {
+    color: var(--accent-fonce);
 }
 
 .liens {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    align-items: center;
+    gap: var(--espace-1) var(--espace-2);
 }
 
 .liens a {
-    padding: 0.35rem 0.6rem;
-    border-radius: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cible-min);
+    padding: var(--espace-2) var(--espace-3);
+    border-radius: var(--rayon-sm);
+    color: var(--texte);
+    font-weight: 500;
+    text-decoration: none;
 }
 
-.liens a.actif,
 .liens a:hover {
-    background: #486581;
+    background: var(--accent-clair);
+    color: var(--accent-fonce);
 }
 
-.marque {
-    font-weight: bold;
-    font-size: 1.2rem;
+/* Onglet actif : fond, graisse ET soulignement (l'information ne repose pas
+   sur la seule couleur). */
+.liens a.actif {
+    background: var(--accent-clair);
+    color: var(--accent-fonce);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
 }
 
-.contenu {
-    min-height: 75vh;
-    padding: 2rem 0;
-}
-
-.pied {
-    padding: 1rem 0;
-    color: #627d98;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-}
-
-th,
-td {
-    padding: 0.7rem;
-    border: 1px solid #d9e2ec;
-    text-align: left;
-    vertical-align: top;
-}
-
-th {
-    background: #eaf0f6;
-}
-
-tr:nth-child(even) {
-    background: #f8fafc;
-}
-
-tr:hover {
-    background: #eaf0f6;
-}
-
-.grille {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1rem;
-}
-
-.carte {
-    padding: 1rem;
-    border: 1px solid #d9e2ec;
-    border-radius: 0.4rem;
-    background: #fff;
-}
-
-.badge {
-    display: inline-block;
-    margin: 0.15rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 0.25rem;
-    background: #e3f8ff;
-    color: #14532d;
+.profil-courant {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-1);
+    padding: var(--espace-2) var(--espace-3);
+    border: 1px solid var(--erreur-bordure);
+    border-radius: var(--rayon-pilule);
+    background: var(--accent-clair);
+    color: var(--texte);
     font-size: 0.9rem;
 }
 
-.badge-info {
-    background: #e3f8ff;
-    color: #14532d;
+.profil-courant strong {
+    color: var(--accent-fonce);
 }
 
-.badge-success {
-    background: #dcfce7;
-    color: #14532d;
+.form-session {
+    display: inline;
+    margin: 0;
 }
 
-.badge-warning {
-    background: #fef3c7;
-    color: #92400e;
+.contenu {
+    min-height: 70vh;
+    padding: var(--espace-6) 0 var(--espace-7);
 }
+
+.pied {
+    padding: var(--espace-5) 0 var(--espace-6);
+    border-top: 1px solid var(--bordure);
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.pied p {
+    margin: 0;
+}
+
+/* ---------- Messages flash et erreurs ---------- */
 
 .flash,
 .erreur {
-    padding: 0.8rem;
-    margin-bottom: 1rem;
-    border-radius: 0.3rem;
+    margin: 0 0 var(--espace-4);
+    padding: var(--espace-3) var(--espace-4);
+    border: 1px solid transparent;
+    border-left-width: 4px;
+    border-radius: var(--rayon);
+    background: var(--surface);
 }
 
 .flash-succes {
-    background: #dcfce7;
+    border-color: var(--succes-bordure);
+    border-left-color: var(--succes-texte);
+    background: var(--succes-fond);
+    color: var(--succes-texte);
 }
 
 .flash-erreur,
 .erreur {
-    background: #fee2e2;
-    color: #7f1d1d;
+    border-color: var(--erreur-bordure);
+    border-left-color: var(--erreur-texte);
+    background: var(--erreur-fond);
+    color: var(--erreur-texte);
 }
 
+.erreur {
+    font-weight: 500;
+}
+
+/* ---------- Boutons ---------- */
+
+.bouton,
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espace-2);
+    min-height: var(--cible-min);
+    padding: var(--espace-2) var(--espace-4);
+    border: 0;
+    border-radius: var(--rayon-pilule);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bouton:hover,
+button:hover {
+    background: var(--accent-fonce);
+    box-shadow: inset 0 0 0 1px var(--accent-fonce);
+    color: #ffffff;
+}
+
+.bouton-secondaire,
+button.bouton-secondaire {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--bordure-champ);
+    color: var(--accent-fonce);
+}
+
+.bouton-secondaire:hover,
+button.bouton-secondaire:hover {
+    background: var(--accent-clair);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent-fonce);
+}
+
+.bouton-danger,
+button.bouton-danger {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--danger);
+    color: var(--danger);
+}
+
+.bouton-danger:hover,
+button.bouton-danger:hover {
+    background: var(--erreur-fond);
+    box-shadow: inset 0 0 0 1px var(--danger);
+    color: var(--danger);
+}
+
+/* Action « cœur » : pilule chaude distincte du bouton primaire ;
+   le contraste texte/fond reste ≥ 4,5:1 dans les deux états. */
+.bouton-coeur,
+button.bouton-coeur {
+    border-radius: var(--rayon-pilule);
+    background: var(--accent-clair);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent-fonce);
+}
+
+.bouton-coeur:hover,
+button.bouton-coeur:hover {
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: #ffffff;
+}
+
+/* ---------- Formulaires ---------- */
+
 form {
-    margin: 1rem 0;
+    margin: 0 0 var(--espace-4);
 }
 
 label {
     display: block;
-    margin: 0.7rem 0;
+    margin: 0 0 var(--espace-4);
+    font-weight: 600;
 }
 
 input[type="text"],
@@ -165,45 +389,235 @@ input[type="date"],
 input[type="number"],
 select,
 textarea {
+    display: block;
     width: min(100%, 34rem);
-    padding: 0.45rem;
-    border: 1px solid #9fb3c8;
-    border-radius: 0.25rem;
-    background: #fff;
+    min-height: var(--cible-min);
+    margin-top: var(--espace-1);
+    padding: var(--espace-2) var(--espace-3);
+    border: 1px solid var(--bordure-champ);
+    border-radius: var(--rayon-sm);
+    background: var(--surface);
+    color: var(--texte);
+    font: inherit;
+    line-height: 1.4;
 }
 
 textarea {
-    min-height: 8rem;
+    min-height: 9rem;
+    resize: vertical;
 }
 
-.bouton,
-button {
-    display: inline-block;
-    padding: 0.5rem 0.8rem;
-    border: 0;
-    border-radius: 0.25rem;
-    background: #2680c2;
-    color: #fff;
-    text-decoration: none;
-    cursor: pointer;
+input[type="text"]:focus-visible,
+input[type="email"]:focus-visible,
+input[type="date"]:focus-visible,
+input[type="number"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    border-color: var(--accent);
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
 }
+
+/* Formulaire de création / modification : champs empilés. */
+.formulaire-profil {
+    max-width: 38rem;
+    padding: var(--espace-5);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-lg);
+    background: var(--surface);
+    box-shadow: var(--ombre);
+}
+
+.formulaire-profil input[type="text"],
+.formulaire-profil input[type="date"],
+.formulaire-profil textarea {
+    width: 100%;
+}
+
+/* Filtres de recherche : ligne sur desktop, colonne sur mobile. */
+.filtre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--espace-3) var(--espace-4);
+    margin: 0;
+}
+
+.filtre label {
+    display: flex;
+    flex: 1 1 11rem;
+    flex-direction: column;
+    gap: var(--espace-1);
+    max-width: 20rem;
+    margin: 0;
+}
+
+.filtre input {
+    width: 100%;
+    margin-top: 0;
+}
+
+.filtre .bouton,
+.filtre button {
+    flex: 0 0 auto;
+}
+
+.filtre a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--cible-min);
+    padding: var(--espace-2) var(--espace-4);
+    border-radius: var(--rayon-pilule);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.filtre a:hover {
+    background: var(--accent-clair);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.panneau {
+    margin: 0 0 var(--espace-5);
+    padding: var(--espace-4) var(--espace-5);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-lg);
+    background: var(--surface);
+    box-shadow: var(--ombre);
+}
+
+.panneau form {
+    margin: 0;
+}
+
+.note {
+    padding: var(--espace-3) var(--espace-4);
+    border-left: 4px solid var(--bordure-champ);
+    border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+    background: var(--tint);
+    color: var(--texte-secondaire);
+    font-size: 0.95rem;
+}
+
+/* ---------- Grille et cartes ---------- */
+
+.grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: var(--espace-5);
+    margin-bottom: var(--espace-5);
+}
+
+.carte {
+    padding: var(--espace-5);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-lg);
+    background: var(--surface);
+    box-shadow: var(--ombre);
+}
+
+.carte:hover {
+    border-color: var(--bordure-champ);
+    box-shadow: var(--ombre-forte);
+}
+
+.carte h2,
+.carte h3 {
+    margin-top: 0;
+}
+
+.carte p {
+    margin-bottom: var(--espace-3);
+}
+
+.carte-lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cible-min);
+    padding: 0 var(--espace-2);
+    border-radius: var(--rayon-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.carte-lien:hover {
+    background: var(--accent-clair);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Accueil : héro de présentation en premier niveau visuel, puis cartes
+d'actions en second niveau. Le décor est un dégradé radial CSS pur
+   (aucune image), qui réchauffe le coin supérieur sans nuire au contraste. */
+.hero {
+    max-width: 52rem;
+    margin-bottom: var(--espace-6);
+    padding: var(--espace-7) var(--espace-6);
+    border: 1px solid var(--bordure);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--rayon-lg);
+    background: radial-gradient(120% 90% at 85% 10%, var(--accent-clair) 0%, var(--tint) 55%);
+    box-shadow: var(--ombre);
+}
+
+.hero h1 {
+    max-width: 40rem;
+    margin-bottom: var(--espace-3);
+    font-size: clamp(2rem, 1.5rem + 2.4vw, 2.7rem);
+    letter-spacing: -0.02em;
+}
+
+.hero-texte {
+    max-width: 42rem;
+    margin-bottom: 0;
+    font-size: 1.1rem;
+    color: var(--texte-secondaire);
+}
+
+.carte-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espace-3);
+}
+
+.carte-action p {
+    margin: 0;
+    color: var(--texte-secondaire);
+}
+
+.carte-action .bouton {
+    margin-top: auto;
+}
+
+.carte-action form {
+    margin: auto 0 0;
+}
+
+/* En-tête de page : titre et action principale sur la même ligne. */
+.page-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-3) var(--espace-4);
+    margin-bottom: var(--espace-5);
+}
+
+.page-entete h1 {
+    margin: 0;
+}
+
+/* ---------- Actions groupées ---------- */
 
 .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.7rem;
     align-items: center;
-}
-
-.filtre {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.7rem;
-    align-items: end;
-}
-
-.filtre label {
-    margin: 0;
+    gap: var(--espace-3);
+    margin-bottom: var(--espace-5);
 }
 
 .actions form {
@@ -211,57 +625,293 @@ button {
     margin: 0;
 }
 
-.bouton-secondaire,
-button.bouton-secondaire {
-    background: #627d98;
+/* Liens d'action hors boutons : style pilule. */
+.actions a:not(.bouton) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cible-min);
+    padding: var(--espace-2) var(--espace-4);
+    border-radius: var(--rayon-pilule);
+    box-shadow: inset 0 0 0 1px var(--bordure-champ);
+    background: var(--surface);
+    color: var(--accent-fonce);
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.bouton-danger,
-button.bouton-danger {
-    background: #b91c1c;
+.actions a:not(.bouton):hover {
+    background: var(--accent-clair);
+    box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.profil-courant {
-    color: #fff;
+/* Page courante de la pagination (a.actif[aria-current="page"]) : pilule
+   pleine, graisse et soulignement — l'information ne repose pas sur la
+   seule couleur. Règle placée après les liens d'action pour l'emporter
+   à spécificité égale. */
+.actions a.actif,
+.actions a.actif:hover {
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
-.form-session {
-    display: inline;
+/* ---------- Badges ---------- */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-1);
+    margin: var(--espace-1) var(--espace-1) var(--espace-1) 0;
+    padding: var(--espace-1) var(--espace-3);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-pilule);
+    background: var(--tint);
+    color: var(--texte);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.badge-success {
+    border-color: var(--succes-bordure);
+    background: var(--succes-fond);
+    color: var(--succes-texte);
+}
+
+.badge-info {
+    border-color: var(--erreur-bordure);
+    background: var(--accent-clair);
+    color: var(--accent-fonce);
+}
+
+.badge-warning {
+    border-color: var(--warning-bordure);
+    background: var(--warning-fond);
+    color: var(--warning-texte);
+}
+
+.badge-compte {
+    background: var(--accent-clair);
+    border-color: var(--erreur-bordure);
+    color: var(--accent-fonce);
+}
+
+/* ---------- Fiche profil ---------- */
+
+.fiche {
+    margin-bottom: var(--espace-5);
+}
+
+.fiche-badges {
     margin: 0;
 }
 
-.form-session button {
-    padding: 0.35rem 0.6rem;
+.fiche-presentation {
+    margin-bottom: var(--espace-5);
 }
 
+/* ---------- Tableaux ---------- */
+
+/* Conteneur défilant : le tableau large défile horizontalement sans
+   déborder la page ; tabindex et role en font une région accessible. */
+.table-defilant {
+    overflow-x: auto;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    background: var(--surface);
+    box-shadow: var(--ombre);
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+}
+
+th,
+td {
+    padding: var(--espace-3) var(--espace-4);
+    border-bottom: 1px solid var(--bordure);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: var(--tint);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Zébrage subtil pour la lecture des classements ; le survol utilise
+   l'accent clair pour rester distinct des lignes paires. */
+tbody tr:nth-child(even) {
+    background: var(--tint);
+}
+
+tbody tr:hover {
+    background: var(--accent-clair);
+}
+
+/* ---------- Sections « Mes cœurs » ---------- */
+
 .section-coeurs {
-    margin-bottom: 2rem;
+    margin-bottom: var(--espace-6);
+}
+
+.section-coeurs > h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-2);
+    flex-wrap: wrap;
 }
 
 .coeur-item {
-    padding: 1rem;
-    border: 1px solid #d9e2ec;
-    border-radius: 0.4rem;
-    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-3);
+    padding: var(--espace-5);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-lg);
+    background: var(--surface);
+    box-shadow: var(--ombre);
 }
 
+/* La carte est utilisée seule ou imbriquée ici : neutraliser son cadre dans ce second contexte. */
 .coeur-item .carte {
     padding: 0;
     border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
-.coeur-item .carte h2 {
+.coeur-item .carte:hover {
+    box-shadow: none;
+}
+
+.coeur-item .carte h2,
+.coeur-item .carte h3 {
     margin-top: 0;
 }
 
 .coeur-meta {
-    margin: 0.7rem 0 0;
+    margin-top: auto;
+    padding-top: var(--espace-3);
+    border-top: 1px solid var(--bordure);
 }
 
 .coeur-meta p {
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--espace-2);
+    color: var(--texte-secondaire);
+    font-size: 0.95rem;
 }
 
 .coeur-meta form {
+    margin: var(--espace-2) 0 0;
+}
+
+.coeur-meta .bouton-coeur {
+    width: 100%;
+}
+
+/* ---------- Compteurs de statistiques ---------- */
+
+.carte-stat .compteur {
     margin: 0;
+}
+
+.carte-stat .compteur strong {
+    display: block;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    color: var(--accent-fonce);
+}
+
+/* ---------- États vides ---------- */
+
+.etat-vide {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: var(--espace-5);
+    border: 1px dashed var(--bordure-champ);
+    border-radius: var(--rayon);
+    background: var(--surface);
+    color: var(--texte-secondaire);
+    text-align: center;
+}
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 640px) {
+    .navigation {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--espace-1) var(--espace-2);
+        padding: var(--espace-2) 0;
+    }
+
+    .liens {
+        gap: var(--espace-1);
+    }
+
+    .profil-courant {
+        padding: var(--espace-1) var(--espace-2);
+        font-size: 0.85rem;
+    }
+
+    .contenu {
+        padding: var(--espace-5) 0 var(--espace-6);
+    }
+
+    /* Filtres empilés : un champ par ligne, boutons pleine largeur. */
+    .filtre {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filtre label {
+        flex: 1 1 auto;
+        max-width: none;
+    }
+
+    .filtre .bouton,
+    .filtre button,
+    .filtre a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .formulaire-profil {
+        padding: var(--espace-4);
+    }
+
+    .hero {
+        padding: var(--espace-5);
+    }
+
+    .page-entete {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .page-entete .bouton {
+        width: 100%;
+    }
+
+    .grille {
+        gap: var(--espace-4);
+    }
+
+    .carte,
+    .coeur-item {
+        padding: var(--espace-4);
+    }
 }

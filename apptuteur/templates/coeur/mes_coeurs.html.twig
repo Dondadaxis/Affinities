@@ -1,30 +1,40 @@
 {% extends 'base.html.twig' %}
 
+{# Les cartes utilisent un h3 pour respecter la hiérarchie des sections h2. #}
+
 {% block title %}Mes cœurs - {{ parent() }}{% endblock %}
 
 {% block body %}
     <h1>Mes cœurs</h1>
 
     <section class="section-coeurs">
-        <h2>Mes matchs</h2>
+        <h2>Mes matchs <span class="badge badge-compte">{{ matchs|length }}</span></h2>
+        {# Seuls « date » et « pseudo » sont acceptés par la liste blanche du contrôleur. #}
+        <nav class="actions" aria-label="Tri des matchs">
+            <span>Trier par :</span>
+            <a href="{{ path('coeur_mes_coeurs', {tri: 'date', dir: (tri == 'date' and dir == 'desc') ? 'asc' : 'desc'}) }}">Date{% if tri == 'date' %} ({{ dir == 'asc' ? 'croissant' : 'décroissant' }}){% endif %}</a>
+            <a href="{{ path('coeur_mes_coeurs', {tri: 'pseudo', dir: (tri == 'pseudo' and dir == 'asc') ? 'desc' : 'asc'}) }}">Pseudo{% if tri == 'pseudo' %} ({{ dir == 'asc' ? 'croissant' : 'décroissant' }}){% endif %}</a>
+        </nav>
         <div class="grille">
             {% for coeur in matchs %}
                 <div class="coeur-item">
-                    {{ include('profil/_carte.html.twig', {profil: coeur.destinataire}) }}
-                    <p class="coeur-meta">Cœur envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                    {{ include('profil/_carte.html.twig', {profil: coeur.destinataire, niveauTitre: 3}) }}
+                    <div class="coeur-meta">
+                        <p>Cœur envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                    </div>
                 </div>
             {% else %}
-                <p>Vous n'avez encore aucun match.</p>
+                <p class="etat-vide">Vous n'avez encore aucun match.</p>
             {% endfor %}
         </div>
     </section>
 
     <section class="section-coeurs">
-        <h2>Cœurs envoyés</h2>
+        <h2>Cœurs envoyés <span class="badge badge-compte">{{ envoyes|length }}</span></h2>
         <div class="grille">
             {% for coeur in envoyes %}
                 <div class="coeur-item">
-                    {{ include('profil/_carte.html.twig', {profil: coeur.destinataire}) }}
+                    {{ include('profil/_carte.html.twig', {profil: coeur.destinataire, niveauTitre: 3}) }}
                     <div class="coeur-meta">
                         <p>Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
                         <form method="post" action="{{ path('coeur_retirer', {id: coeur.id}) }}">
@@ -34,21 +44,23 @@
                     </div>
                 </div>
             {% else %}
-                <p>Vous n'avez encore envoyé aucun cœur.</p>
+                <p class="etat-vide">Vous n'avez encore envoyé aucun cœur.</p>
             {% endfor %}
         </div>
     </section>
 
     <section class="section-coeurs">
-        <h2>Cœurs reçus</h2>
+        <h2>Cœurs reçus <span class="badge badge-compte">{{ recus|length }}</span></h2>
         <div class="grille">
             {% for coeur in recus %}
                 <div class="coeur-item">
-                    {{ include('profil/_carte.html.twig', {profil: coeur.emetteur}) }}
-                    <p class="coeur-meta">Reçu le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                    {{ include('profil/_carte.html.twig', {profil: coeur.emetteur, niveauTitre: 3}) }}
+                    <div class="coeur-meta">
+                        <p>Reçu le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                    </div>
                 </div>
             {% else %}
-                <p>Vous n'avez encore reçu aucun cœur.</p>
+                <p class="etat-vide">Vous n'avez encore reçu aucun cœur.</p>
             {% endfor %}
         </div>
     </section>

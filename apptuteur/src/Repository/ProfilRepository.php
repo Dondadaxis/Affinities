@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -19,6 +20,8 @@ class ProfilRepository extends ServiceEntityRepository
 
     /**
      * Recherche les profils actifs avec des paramètres liés et un tri en liste blanche.
+     *
+     * Une colonne ou une direction inconnue retombe sur le tri par pseudo croissant.
      *
      * @return Profil[]
      */
@@ -58,19 +61,66 @@ class ProfilRepository extends ServiceEntityRepository
     }
 
     /**
+     * Recherche une page de profils actifs hors identifiants exclus, avec filtres de ville et d'âge.
+     *
+     * Les âges sont convertis en bornes sur dateNaissance, car l'âge n'est pas stocké.
+     * Les valeurs de pagination sont bornées ici pour garder le repository sûr hors contrôleur.
+     *
+     * @param int[] $exclus Identifiants à exclure ; le contrôleur fournit au minimum le profil courant.
+     *
      * @return Profil[]
      */
-    public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
+    public function decouvrir(
+        array $exclus,
+        string $ville,
+        ?int $ageMin,
+        ?int $ageMax,
+        int $page = 1,
+        int $parPage = 6
+    ): array {
+        $page = max(1, $page);
+        $parPage = max(1, $parPage);
+
+        $qb = $this->creerRequeteDecouvrir($exclus, $ville, $ageMin, $ageMax)
+            ->orderBy('p.dateInscription', 'DESC')
+            ->addOrderBy('p.pseudo', 'ASC')
+            ->setFirstResult(($page - 1) * $parPage)
+            ->setMaxResults($parPage);
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Compte tous les profils correspondant aux mêmes filtres que decouvrir(), sans pagination.
+     *
+     * @param int[] $exclus
+     */
+    public function compterDecouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): int
     {
+        return (int) $this->creerRequeteDecouvrir($exclus, $ville, $ageMin, $ageMax)
+            ->select('COUNT(p.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Mutualise les filtres de « Découvrir » afin que le comptage et les pages restent cohérents.
+     *
+     * @param int[] $exclus
+     */
+    private function creerRequeteDecouvrir(
+        array $exclus,
+        string $ville,
+        ?int $ageMin,
+        ?int $ageMax
+    ): QueryBuilder {
         $aujourdhui = new \DateTimeImmutable('today');
 
         $qb = $this->createQueryBuilder('p')
             ->andWhere('p.actif = :actif')
             ->setParameter('actif', true)
             ->andWhere('p.id NOT IN (:exclus)')
-            ->setParameter('exclus', $exclus)
-            ->orderBy('p.dateInscription', 'DESC')
-            ->addOrderBy('p.pseudo', 'ASC');
+            ->setParameter('exclus', $exclus);
 
         if ($ville !== '') {
             $qb->andWhere('p.ville = :ville')
@@ -84,15 +134,17 @@ class ProfilRepository extends ServiceEntityRepository
         }
 
         if ($ageMax !== null) {
-            // Une personne ayant l'âge maximum + 1 ans aujourd'hui est déjà trop âgée.
+            // La borne stricte exclut les personnes ayant déjà atteint l'âge maximal + 1 an.
             $qb->andWhere('p.dateNaissance > :neApres')
                 ->setParameter('neApres', $aujourdhui->modify('-'.($ageMax + 1).' years'), Types::DATE_IMMUTABLE);
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 
     /**
+     * Compte les profils actifs par ville, puis départage les égalités par nom de ville.
+     *
      * @return array<int, array{ville: string, nombre: int}>
      */
     public function compterParVille(): array

@@ -5,24 +5,27 @@
 {% block body %}
     <h1>Découvrir des profils</h1>
 
-    <form method="get" action="{{ path('profil_decouvrir') }}" class="filtre">
-        <label>Ville
-            <input type="text" name="ville" value="{{ ville }}">
-        </label>
-        <label>Âge minimum
-            <input type="number" name="ageMin" min="18" max="99" value="{{ ageMin }}">
-        </label>
-        <label>Âge maximum
-            <input type="number" name="ageMax" min="18" max="99" value="{{ ageMax }}">
-        </label>
-        <button type="submit">Rechercher</button>
-        <a href="{{ path('profil_decouvrir') }}">Réinitialiser</a>
-    </form>
+    <div class="panneau">
+        <form method="get" action="{{ path('profil_decouvrir') }}" class="filtre">
+            <label>Ville
+                <input type="text" name="ville" value="{{ ville }}">
+            </label>
+            <label>Âge minimum
+                <input type="number" name="ageMin" min="18" max="99" value="{{ ageMin }}">
+            </label>
+            <label>Âge maximum
+                <input type="number" name="ageMax" min="18" max="99" value="{{ ageMax }}">
+            </label>
+            <button type="submit">Rechercher</button>
+            <a href="{{ path('profil_decouvrir') }}">Réinitialiser</a>
+        </form>
+    </div>
 
     {% if erreur %}
         <p class="erreur" role="alert">{{ erreur }}</p>
     {% else %}
         <div class="grille">
+            {# Le contrôleur exclut le profil courant, les destinataires contactés et les profils bloqués. #}
             {% for profil in profils %}
                 <div class="coeur-item">
                     {{ include('profil/_carte.html.twig', {profil: profil}) }}
@@ -31,8 +34,18 @@
                     </div>
                 </div>
             {% else %}
-                <p>Aucun profil à découvrir.</p>
+                <p class="etat-vide">Aucun profil à découvrir.</p>
             {% endfor %}
         </div>
+
+        {# Chaque lien de page reprend les filtres ; le contrôleur fournit page et nbPages bornés. #}
+        {% if nbPages > 1 %}
+            <nav class="actions" aria-label="Pages de résultats">
+                <span>Page {{ page }} sur {{ nbPages }}</span>
+                {% for numero in 1..nbPages %}
+                    <a href="{{ path('profil_decouvrir', {ville: ville, ageMin: ageMin, ageMax: ageMax, page: numero}) }}"{% if numero == page %} class="actif" aria-current="page"{% endif %}>{{ numero }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
     {% endif %}
 {% endblock %}

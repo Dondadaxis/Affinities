@@ -2,8 +2,7 @@ doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
 
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
+        # La version déclarée dans DATABASE_URL (serverVersion) doit rester alignée sur l'image MySQL du Compose.
         #server_version: '16'
 
         profiling_collect_backtrace: '%kernel.debug%'
@@ -26,7 +25,7 @@ doctrine:
 when@test:
     doctrine:
         dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
+            # run-functional.sh fournit TEST_TOKEN pour isoler chaque base jetable ; sans jeton, la base _test est partagée.
             dbname_suffix: '_test%env(default::TEST_TOKEN)%'
 
 when@prod:
