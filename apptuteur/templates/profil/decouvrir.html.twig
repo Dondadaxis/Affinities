@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Découvrir - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Découvrir des profils</h1>
+
+    <form method="get" action="{{ path('profil_decouvrir') }}" class="filtre">
+        <label>Ville
+            <input type="text" name="ville" value="{{ ville }}">
+        </label>
+        <label>Âge minimum
+            <input type="number" name="ageMin" min="18" max="99" value="{{ ageMin }}">
+        </label>
+        <label>Âge maximum
+            <input type="number" name="ageMax" min="18" max="99" value="{{ ageMax }}">
+        </label>
+        <button type="submit">Rechercher</button>
+        <a href="{{ path('profil_decouvrir') }}">Réinitialiser</a>
+    </form>
+
+    {% if erreur %}
+        <p class="erreur" role="alert">{{ erreur }}</p>
+    {% else %}
+        <div class="grille">
+            {% for profil in profils %}
+                <div class="coeur-item">
+                    {{ include('profil/_carte.html.twig', {profil: profil}) }}
+                    <div class="coeur-meta">
+                        {{ include('profil/_bouton_coeur.html.twig', {profil: profil}) }}
+                    </div>
+                </div>
+            {% else %}
+                <p>Aucun profil à découvrir.</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

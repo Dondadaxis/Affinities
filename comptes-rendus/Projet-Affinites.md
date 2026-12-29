@@ -6,7 +6,8 @@
 - Partie 1 : **terminée et testée** — choix d’un profil courant en session et déconnexion.
 - Partie 2 : **terminée et testée** — entité `Coeur`, migration, envoi en POST, refus métier et détection d’un match réciproque.
 - Partie 3 : **terminée et testée** — page « Mes cœurs », matchs, badges de relation et retrait sécurisé.
-- Parties 4 à 6 : découverte, statistiques et vérification finale **à implémenter**.
+- Partie 4 : **terminée et testée** — page « Découvrir », exclusions et filtres de ville et d’âge.
+- Parties 5 et 6 : finitions Twig, statistiques et vérification finale **à implémenter**.
 
 Ce choix de profil est un outil de démonstration : il ne constitue ni une authentification ni une protection des comptes. Toute personne peut choisir n’importe quel profil actif.
 
@@ -166,6 +167,52 @@ Dans `ProfilController::show()`, deux recherches calculent `envoye` et `recu` ; 
 
 La validation finale passe : syntaxe de tous les fichiers PHP, 18 templates Twig, 10 fichiers YAML, injection du conteneur, mapping et schéma Doctrine. Les pages principales répondent HTTP 200, ainsi que `/mes-coeurs` avec un profil connecté.
 
+## Partie 4 — Découvrir des profils
+
+### Route et filtrage
+
+| Nom | Méthode | Chemin | Rôle |
+|---|---|---|---|
+| `profil_decouvrir` | GET | `/decouvrir` | Découvrir des profils actifs avec filtres facultatifs |
+
+Sans profil courant actif, la route redirige vers `demo_connexion`. Le contrôleur nettoie les paramètres avec `trim()` et convertit uniquement les valeurs composées de chiffres avec `ctype_digit()` ; une autre valeur devient `null`, comme demandé. Les âges numériques hors de 18–99 et un minimum supérieur au maximum produisent une erreur sans appel à la recherche.
+
+La liste d’exclusion contient toujours l’identifiant du profil courant, puis les identifiants des destinataires de ses cœurs. `ProfilRepository::decouvrir()` filtre les profils actifs avec `NOT IN (:exclus)`, applique la ville exacte et trie par date d’inscription décroissante, puis par pseudo pour départager les dates identiques.
+
+Les filtres d’âge sont traduits en bornes sur `dateNaissance` :
+
+- âge minimum : `dateNaissance <= aujourd’hui - ageMin années` ;
+- âge maximum : `dateNaissance > aujourd’hui - (ageMax + 1) années`.
+
+La seconde borne est stricte : une personne qui a déjà `ageMax + 1` ans aujourd’hui est exclue, tandis qu’une personne qui a exactement `ageMax` ans reste incluse.
+
+Le template `profil/decouvrir.html.twig` contient le formulaire GET avec les champs `ville`, `ageMin` et `ageMax` de type number entre 18 et 99. Les critères validés restent affichés. Chaque carte réutilise `_carte.html.twig` et `_bouton_coeur.html.twig`. Le lien « Découvrir » est présent dans le menu avec sa classe active.
+
+### Réponses aux questions de l’énoncé
+
+**Pourquoi la liste d’exclusion n’est-elle jamais vide ?** Elle contient au minimum l’identifiant du profil courant. La clause `NOT IN (:exclus)` reçoit donc toujours au moins une valeur, ce qui évite une liste SQL vide ou une expansion de paramètre incorrecte. Cette première valeur exclut aussi soi-même de la découverte.
+
+**Pourquoi ne peut-on pas écrire `p.age` dans la requête ?** Le DQL porte sur les champs mappés et stockés en base. `age` n’est pas une colonne : c’est une méthode `getAge()` calculée en PHP à partir de `dateNaissance`. Twig peut appeler ce getter sur un objet `Profil` déjà hydraté, mais Doctrine ne peut pas l’utiliser dans une clause SQL. Le repository compare donc directement les dates de naissance.
+
+### Preuves de tests de la partie 4
+
+| Vérification | Résultat obtenu |
+|---|---|
+| `/decouvrir` sans profil courant | HTTP 302 vers le choix du profil |
+| Aucun critère | 9 profils actifs, profil courant absent, menu actif |
+| Ville Brest | 3 profils attendus et critère conservé |
+| Tranche 25–30 ans | 5 profils attendus et critères conservés |
+| Minimum 30, maximum 25 | Message d’erreur, aucun résultat ni recherche |
+| Âges 17 et 100 | Message de limites, aucun résultat |
+| Âge non numérique | Conversion en `null` et absence de filtre sur cette borne |
+| Ville sans correspondance | Message « Aucun profil à découvrir » |
+| Bornes temporaires exactes | 25 et 30 ans inclus, 24 et 31 ans exclus |
+| Profil temporaire inactif | Absent des résultats |
+| Envoi depuis « Découvrir » | Le destinataire disparaît de la page suivante |
+| Nettoyage | 10 profils actifs et 0 cœur de test |
+
+La validation passe avec 19 templates Twig, 10 fichiers YAML, le conteneur Symfony et le mapping/schéma Doctrine. `/decouvrir` répond HTTP 200 avec un profil connecté.
+
 ## Prochaine étape
 
-Partie 4 : ajouter « Découvrir », exclure soi-même et les destinataires déjà contactés, puis valider les filtres de ville et d’âge.
+Partie 5 : limiter les descriptions dans les cartes, vérifier les finitions Twig et ajouter les statistiques des profils et des cœurs.

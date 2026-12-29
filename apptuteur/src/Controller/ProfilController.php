@@ -41,6 +41,51 @@ class ProfilController extends AbstractController
         ]);
     }
 
+    #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
+    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
+    {
+        $moi = $this->profilCourant($request, $repo);
+        if ($moi === null) {
+            $this->addFlash('error', "Choisissez d'abord un profil.");
+
+            return $this->redirectToRoute('demo_connexion');
+        }
+
+        $ville = trim((string) $request->query->get('ville', ''));
+        $ageMinBrut = trim((string) $request->query->get('ageMin', ''));
+        $ageMaxBrut = trim((string) $request->query->get('ageMax', ''));
+        $ageMin = ctype_digit($ageMinBrut) ? (int) $ageMinBrut : null;
+        $ageMax = ctype_digit($ageMaxBrut) ? (int) $ageMaxBrut : null;
+
+        $erreur = null;
+        if (
+            ($ageMin !== null && ($ageMin < 18 || $ageMin > 99))
+            || ($ageMax !== null && ($ageMax < 18 || $ageMax > 99))
+        ) {
+            $erreur = 'Les âges doivent être compris entre 18 et 99 ans.';
+        } elseif ($ageMin !== null && $ageMax !== null && $ageMin > $ageMax) {
+            $erreur = "L'âge minimum ne peut pas dépasser l'âge maximum.";
+        }
+
+        $profils = [];
+        if ($erreur === null) {
+            $exclus = [$moi->getId()];
+            foreach ($coeurRepo->findBy(['emetteur' => $moi]) as $coeur) {
+                $exclus[] = $coeur->getDestinataire()->getId();
+            }
+
+            $profils = $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
+        }
+
+        return $this->render('profil/decouvrir.html.twig', [
+            'profils' => $profils,
+            'ville' => $ville,
+            'ageMin' => $ageMin,
+            'ageMax' => $ageMax,
+            'erreur' => $erreur,
+        ]);
+    }
+
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
     public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurs): Response
     {

@@ -5,13 +5,13 @@ Prototype Symfony 6.4 réalisé pour préparer le projet Affinités. Il contient
 - le TP4 complet : tuteurs, étudiants, sujets, tris, filtres, macros, formulaire manuel, bundle de debug et filtres Twig personnalisés ;
 - le TP5 complet : entité `Profil`, migrations MySQL, commande de chargement, CRUD, validation, CSRF, recherche, accroche, désactivation, suppression et tri.
 
-Les parties 1 à 3 du projet Affinités (profil courant, cœurs, matchs, badges de relation et retrait) sont implémentées et testées. La découverte de profils et les statistiques restent à implémenter.
+Les parties 1 à 4 du projet Affinités (profil courant, cœurs, matchs, retrait et découverte filtrée) sont implémentées et testées. Les finitions Twig et les statistiques restent à implémenter.
 
 ## Comptes rendus
 
 - [TP4 — Templates Twig](../comptes-rendus/TP4-Twig.md) : réponses aux questions, choix d’implémentation et preuves de tests.
 - [TP5 — Doctrine](../comptes-rendus/TP5-Doctrine.md) : configuration, migrations, CRUD, validations et preuves de tests.
-- [Projet Affinités — suivi](../comptes-rendus/Projet-Affinites.md) : état d’avancement, choix de session, cœurs, matchs et preuves des parties 1 à 3.
+- [Projet Affinités — suivi](../comptes-rendus/Projet-Affinites.md) : état d’avancement, choix de session, cœurs, découverte et preuves des parties 1 à 4.
 
 ## Démarrage
 
@@ -65,6 +65,7 @@ La commande `app:charger-profils` est idempotente : elle fournit 10 profils maje
 | `etudiant_index` | GET | `/etudiants` | Liste des étudiants |
 | `sujet_index` | GET | `/sujets` | Sujets et filtre par entreprise |
 | `profil_index` | GET | `/profils` | Liste, recherche et tri de profils |
+| `profil_decouvrir` | GET | `/decouvrir` | Découvrir des profils avec filtres de ville et d’âge |
 | `profil_show` | GET | `/profils/{id}` | Fiche profil |
 | `coeur_envoyer` | POST | `/profils/{id}/coeur` | Envoyer un cœur et détecter un match réciproque |
 | `coeur_mes_coeurs` | GET | `/mes-coeurs` | Afficher les matchs, les cœurs envoyés et reçus |
@@ -85,6 +86,7 @@ La liste à jour peut être affichée avec `php bin/console debug:router`.
 - L’envoi d’un cœur utilise POST et un jeton CSRF propre au destinataire. Les auto-envois, doublons et profils absents ou inactifs sont refusés ; un cœur inverse déclenche le message de match.
 - « Mes cœurs » présente les matchs, les envois et les réceptions triés par date. Les matchs sont trouvés par une auto-jointure des cœurs réciproques.
 - Le retrait exige un POST avec CSRF et vérifie l’émetteur côté serveur. Les fiches affichent l’état de la relation et masquent le bouton après un envoi.
+- « Découvrir » exclut le profil courant et les destinataires déjà contactés. Les filtres d’âge sont convertis en bornes sur la date de naissance et validés avant la requête.
 - Les changements de profil utilisent POST et un jeton CSRF dédié, car ils modifient le contexte de navigation même sans écriture SQL.
 - Les tris et filtres reçus par l’URL sont comparés à des listes blanches.
 - L’âge d’un profil est calculé depuis `dateNaissance` ; il n’est pas stocké.
@@ -114,5 +116,7 @@ Les parcours HTTP ont été vérifiés : pages et filtres, erreurs 404, échappe
 Pour la partie 2, les tests couvrent le POST seul, le CSRF, l’absence de profil courant, l’auto-envoi, le doublon applicatif et SQL, le match réciproque, les destinataires absents ou inactifs et les suppressions en cascade.
 
 Pour la partie 3, les tests couvrent les trois listes, les tris, les badges, le retrait en POST, le CSRF, la propriété, le cœur absent et la disparition du match chez les deux profils. Le journal MySQL a mesuré 7 requêtes pour le jeu de test documenté dans le compte rendu.
+
+Pour la partie 4, les tests couvrent les exclusions, la ville, les tranches d’âge, les bornes exactes, les critères invalides et la disparition d’un profil après envoi.
 
 Les tests sont nettoyés ensuite : la base conserve 10 profils fictifs actifs et aucun cœur de test. Après mise à jour dans les contraintes Symfony 6.4, `composer audit` ne signale aucune vulnérabilité connue.
