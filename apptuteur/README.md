@@ -1,17 +1,17 @@
-# App Tuteur — TP Twig et Doctrine
+# App Tuteur — Projet Affinités
 
-Prototype Symfony 6.4 réalisé pour préparer le projet Affinités. Il contient :
+Application Symfony 6.4 réalisée pour les TP Twig/Doctrine puis pour le projet Affinités. Elle contient :
 
 - le TP4 complet : tuteurs, étudiants, sujets, tris, filtres, macros, formulaire manuel, bundle de debug et filtres Twig personnalisés ;
 - le TP5 complet : entité `Profil`, migrations MySQL, commande de chargement, CRUD, validation, CSRF, recherche, accroche, désactivation, suppression et tri.
 
-Les parties 1 à 5 du projet Affinités (profil courant, cœurs, matchs, retrait, découverte filtrée et statistiques) sont implémentées et testées. La vérification finale de livraison reste à finaliser.
+Les parties 1 à 6 du projet Affinités sont implémentées et vérifiées : profil courant, cœurs, matchs, retrait, découverte filtrée, statistiques et contrôle de livraison.
 
 ## Comptes rendus
 
 - [TP4 — Templates Twig](../comptes-rendus/TP4-Twig.md) : réponses aux questions, choix d’implémentation et preuves de tests.
 - [TP5 — Doctrine](../comptes-rendus/TP5-Doctrine.md) : configuration, migrations, CRUD, validations et preuves de tests.
-- [Projet Affinités — suivi](../comptes-rendus/Projet-Affinites.md) : état d’avancement, choix de session, cœurs, découverte, statistiques et preuves des parties 1 à 5.
+- [Projet Affinités — suivi](../comptes-rendus/Projet-Affinites.md) : choix d’implémentation, réponses à l’énoncé et preuves des parties 1 à 6.
 
 ## Démarrage
 
@@ -48,7 +48,7 @@ L’application est disponible sur <http://localhost:8000> et phpMyAdmin sur <ht
 
 La commande `app:charger-profils` est idempotente : elle fournit 10 profils majeurs répartis sur Brest, Rennes et Quimper, sans doublon si on la relance. Ne pas utiliser `docker compose down -v`, qui supprimerait les données.
 
-## Routes principales
+## Routes de l’application
 
 | Nom | Méthode | Chemin | Rôle |
 |---|---|---|---|
@@ -76,7 +76,7 @@ La commande `app:charger-profils` est idempotente : elle fournit 10 profils maje
 | `profil_desactiver` | POST | `/profils/{id}/desactiver` | Masquer le profil sans supprimer sa ligne |
 | `profil_supprimer` | POST | `/profils/{id}/supprimer` | Suppression définitive |
 
-La liste à jour peut être affichée avec `php bin/console debug:router`.
+Le tableau reprend les routes applicatives de `php bin/console debug:router`, hors route interne `_preview_error`. Cette commande affiche la liste à jour.
 
 ## Choix d’implémentation
 
@@ -113,14 +113,16 @@ php bin/console app:charger-profils
 composer audit --no-interaction
 ```
 
-Les parcours HTTP ont été vérifiés : pages et filtres, erreurs 404, échappement Twig, filtres personnalisés, tris par pseudo et date, accroche, création et modification, désactivation logique, suppression définitive, refus d’un mineur, d’une date future ou normalisée, pseudo dupliqué et jeton CSRF invalide.
+La campagne finale de la partie 6 a rejoué les 11 scénarios demandés : session, auto-cœur, doublon, match, retrait et propriété, découverte, âges invalides, CSRF et statistiques. Tous passent sans écriture lors des refus. Le détail des tests des parties 1 à 5 est dans le compte rendu lié ci-dessus.
 
-Pour la partie 2, les tests couvrent le POST seul, le CSRF, l’absence de profil courant, l’auto-envoi, le doublon applicatif et SQL, le match réciproque, les destinataires absents ou inactifs et les suppressions en cascade.
+Sur une base temporaire vierge, les 3 migrations sont appliquées et le schéma est validé. Le premier `app:charger-profils` ajoute 10 profils majeurs sur 3 villes, le second en ajoute 0. La base temporaire est ensuite supprimée. PHP, 20 templates Twig, 10 fichiers YAML, le conteneur et le schéma Doctrine sont valides ; `composer validate` réussit et `composer audit` ne signale aucune vulnérabilité connue.
 
-Pour la partie 3, les tests couvrent les trois listes, les tris, les badges, le retrait en POST, le CSRF, la propriété, le cœur absent et la disparition du match chez les deux profils. Le journal MySQL a mesuré 7 requêtes pour le jeu de test documenté dans le compte rendu.
+Les tests sont nettoyés : la base de développement conserve 10 profils actifs et aucun cœur de test. Git ne versionne ni `.env.local`, ni `vendor/`, ni `var/`.
 
-Pour la partie 4, les tests couvrent les exclusions, la ville, les tranches d’âge, les bornes exactes, les critères invalides et la disparition d’un profil après envoi.
+## Limites et points non vérifiés
 
-Pour la partie 5, les tests couvrent les extraits de 80 caractères, l’Unicode, les profils inactifs, les compteurs par ville et le classement limité à trois destinataires, avec comparaison aux requêtes SQL directes.
-
-Les tests sont nettoyés ensuite : la base conserve 10 profils fictifs actifs et aucun cœur de test. Après mise à jour dans les contraintes Symfony 6.4, `composer audit` ne signale aucune vulnérabilité connue.
+- Le choix du profil est un outil de démonstration, pas une authentification.
+- Les exercices facultatifs de blocage, pagination et tri des matchs ne sont pas implémentés.
+- Le formulaire tuteur historique valide les saisies mais ne les persiste pas.
+- L’image `mysql:latest` n’est pas figée ; adapter `serverVersion` dans `.env.local` si nécessaire.
+- Le rendu visuel dans un navigateur et l’interface graphique de phpMyAdmin n’ont pas été contrôlés ; les vérifications ont été faites en HTTP et en SQL.

@@ -8,7 +8,7 @@
 - Partie 3 : **terminée et testée** — page « Mes cœurs », matchs, badges de relation et retrait sécurisé.
 - Partie 4 : **terminée et testée** — page « Découvrir », exclusions et filtres de ville et d’âge.
 - Partie 5 : **terminée et testée** — finitions Twig et statistiques des profils et des cœurs.
-- Partie 6 : vérification finale et livraison **à finaliser**.
+- Partie 6 : **terminée et testée** — scénarios de vérification, base vierge et livrables Git contrôlés.
 
 Ce choix de profil est un outil de démonstration : il ne constitue ni une authentification ni une protection des comptes. Toute personne peut choisir n’importe quel profil actif.
 
@@ -250,6 +250,48 @@ Le template `statistique/index.html.twig` présente deux compteurs et deux table
 
 La validation passe pour tous les fichiers PHP, 20 templates Twig, 10 fichiers YAML, le conteneur et le schéma Doctrine. `/statistiques` répond HTTP 200.
 
-## Prochaine étape
+## Partie 6 — Vérification et livraison
 
-Partie 6 : rejouer tous les scénarios de vérification, contrôler les compteurs finaux et compléter le README de livraison.
+### Campagne finale
+
+Les 11 scénarios de l’énoncé ont été rejoués avec de vrais formulaires, des cookies de session et des jetons CSRF. Les compteurs SQL ont été contrôlés après chaque refus.
+
+| Action | Résultat obtenu |
+|---|---|
+| Ouvrir « Mes cœurs » sans profil courant | HTTP 302 vers le choix du profil |
+| Choisir Lune29 | Pseudo présent dans le menu sur les six pages testées |
+| Envoyer un cœur à soi-même | Message de refus, 0 ligne ajoutée |
+| Envoyer deux fois au même profil | Message « déjà envoyé », une seule ligne |
+| Lune29 vers Pixel35, puis Pixel35 vers Lune29 | Message de match et match visible chez les deux |
+| Retirer un cœur | Ligne supprimée et match disparu chez les deux |
+| Retirer le cœur d’un autre profil | HTTP 403 avec jeton valide, aucune suppression |
+| Découvrir sans critère | Lune29 (soi-même) et Pixel35 (déjà contacté) absents des 8 résultats |
+| Âge minimum 30 et maximum 25 | Message d’erreur et aucun résultat |
+| Modifier un jeton CSRF | HTTP 403, nombre de cœurs inchangé |
+| Consulter `/statistiques` | 10 actifs, 1 cœur, villes 4/3/3 et Lune29 1, identiques à SQL |
+
+Après le nettoyage, la base de développement contient 10 profils actifs et 0 cœur.
+
+### Base vierge et dépendances
+
+Une base temporaire `symfony_db_verification` a été créée pour tester l’installation sans réutiliser les données de développement :
+
+- les 3 migrations sont exécutées et `doctrine:schema:validate` passe ;
+- le premier `app:charger-profils` ajoute 10 profils, le second 0 ;
+- les 10 pseudos sont distincts, tous majeurs et répartis sur 3 villes ;
+- la table `coeur` est vide et la base temporaire est supprimée après le contrôle.
+
+`composer validate --no-check-publish` réussit et `composer audit` ne signale aucune vulnérabilité connue. Les syntaxes PHP, les 20 templates Twig, les 10 fichiers YAML, le conteneur et le mapping/schéma Doctrine sont également valides.
+
+### Livrables Git
+
+- Le livrable est le dépôt Git local sur `main` ; aucun distant n’est configuré.
+- Les 3 migrations sont versionnées.
+- `.env.local`, `vendor/` et `var/` ne sont pas suivis par Git.
+- Le README documente le démarrage, les routes applicatives de `debug:router`, les choix et les limites.
+
+### Limites assumées
+
+Les exercices facultatifs de blocage, pagination et tri des matchs ne sont pas implémentés. Le formulaire tuteur historique ne persiste pas ses saisies. L’image `mysql:latest` reste non figée. Le rendu visuel dans un navigateur et l’interface graphique de phpMyAdmin n’ont pas été contrôlés : les preuves sont basées sur les réponses HTTP et les requêtes SQL.
+
+Le projet est prêt à être rendu sous forme de dépôt local ou d’archive, avec les migrations et la commande de démonstration.
