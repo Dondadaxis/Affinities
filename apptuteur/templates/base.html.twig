@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}App Tuteur{% endblock %}</title>
+    <title>{% block title %}Affinités{% endblock %}</title>
     {% block stylesheets %}
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     {% endblock %}
@@ -12,11 +12,8 @@
 {% set route = app.request.attributes.get('_route') %}
 <header class="entete">
     <nav class="navigation" aria-label="Navigation principale">
-        <a class="marque" href="{{ path('main_index') }}">App Tuteur</a>
+        <a class="marque" href="{{ path('main_index') }}">Affinités</a>
         <div class="liens">
-            <a href="{{ path('tuteur_index') }}" class="{{ route in ['tuteur_index', 'tuteur_show', 'tuteur_nouveau'] ? 'actif' : '' }}">Tuteurs</a>
-            <a href="{{ path('etudiant_index') }}" class="{{ route == 'etudiant_index' ? 'actif' : '' }}">Étudiants</a>
-            <a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'actif' : '' }}">Sujets</a>
             <a href="{{ path('profil_index') }}" class="{{ route in ['profil_index', 'profil_show', 'profil_nouveau', 'profil_modifier'] ? 'actif' : '' }}">Profils</a>
             <a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'actif' : '' }}">Découvrir</a>
             <a href="{{ path('stats_index') }}" class="{{ route == 'stats_index' ? 'actif' : '' }}">Statistiques</a>
@@ -46,7 +43,7 @@
 </main>
 
 <footer class="pied">
-    <p>App Tuteur - {{ 'now'|date('Y') }}</p>
+    <p>Affinités - {{ 'now'|date('Y') }}</p>
 </footer>
 {% block javascripts %}{% endblock %}
 </body>

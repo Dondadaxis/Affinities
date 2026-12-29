@@ -292,6 +292,10 @@ Une base temporaire `symfony_db_verification` a été créée pour tester l’in
 
 ### Limites assumées
 
-Les exercices facultatifs de blocage, pagination et tri des matchs ne sont pas implémentés. Le formulaire tuteur historique ne persiste pas ses saisies. L’image `mysql:latest` reste non figée. Le rendu visuel dans un navigateur et l’interface graphique de phpMyAdmin n’ont pas été contrôlés : les preuves sont basées sur les réponses HTTP et les requêtes SQL.
+Les exercices facultatifs de blocage, pagination et tri des matchs ne sont pas implémentés. L’image `mysql:latest` reste non figée. Le rendu visuel dans un navigateur et l’interface graphique de phpMyAdmin n’ont pas été contrôlés : les preuves sont basées sur les réponses HTTP et les requêtes SQL.
 
 Le projet est prêt à être rendu sous forme de dépôt local ou d’archive, avec les migrations et la commande de démonstration.
+
+### Note de nettoyage du livrable
+
+Le code des TP1 à TP4 (pages tuteurs, étudiants, sujets, formulaire tuteur, service `TuteurProvider`, filtres Twig `initiales` et `tel`, route `/bonjour`) a été retiré : il est hors du périmètre du sujet Affinités. L’application ne contient plus que le socle du projet (15 routes, 11 templates Twig), avec un branding « Affinités » et un README recentré. Les preuves de tests ci-dessus ont été produites avant ce retrait ; les routes et templates supprimés ne sont plus référencés.
