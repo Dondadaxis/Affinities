@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Application de suivi des tuteurs</h1>
+    <p>Ce prototype réunit les exercices Twig et Doctrine des TP.</p>
+    <ul>
+        <li><a href="{{ path('tuteur_index') }}">Consulter les tuteurs</a></li>
+        <li><a href="{{ path('sujet_index') }}">Consulter les sujets de stage</a></li>
+        <li><a href="{{ path('profil_index') }}">Gérer les profils Affinités</a></li>
+        <li><a href="{{ path('bonjour') }}">Tester la page Bonjour</a></li>
+    </ul>
+{% endblock %}

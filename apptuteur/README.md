@@ -1,0 +1,93 @@
+# App Tuteur — TP Twig et Doctrine
+
+Prototype Symfony 6.4 réalisé pour préparer le projet Affinités. Il contient :
+
+- le TP4 complet : tuteurs, étudiants, sujets, tris, filtres, macros, formulaire manuel, bundle de debug et filtres Twig personnalisés ;
+- le TP5 complet : entité `Profil`, migrations MySQL, commande de chargement, CRUD, validation, CSRF, recherche, accroche, désactivation, suppression et tri.
+
+Les fonctionnalités du projet final (profil courant en session, cœurs et matchs) ne sont pas encore implémentées.
+
+## Démarrage
+
+Prérequis : Docker avec Docker Compose.
+
+Les noms de conteneurs sont ceux imposés par le TP. Si une ancienne pile utilise déjà `symfony_app`, `symfony_web` ou `symfony_db`, l’arrêter avec `docker compose down` depuis son dossier, sans `-v`, avant de démarrer celle-ci.
+
+Depuis le dossier `Projet` :
+
+```bash
+docker compose up -d --build
+docker exec -it symfony_app bash
+cd /var/www/apptuteur
+composer install
+```
+
+Le fichier `.env` contient l’URL MySQL de développement. Pour surcharger la configuration locale, créer `.env.local` à la racine de `apptuteur` :
+
+```dotenv
+DATABASE_URL="mysql://user:password@db:3306/symfony_db?serverVersion=26.7.0&charset=utf8mb4"
+```
+
+Adapter `serverVersion` à la version réelle de MySQL si elle diffère. `.env.local` est local et n’est pas versionné.
+
+Initialiser la base puis charger les dix profils fictifs :
+
+```bash
+php bin/console doctrine:database:create --if-not-exists
+php bin/console doctrine:migrations:migrate
+php bin/console app:charger-profils
+```
+
+L’application est disponible sur <http://localhost:8000> et phpMyAdmin sur <http://localhost:8081>.
+
+La commande `app:charger-profils` est idempotente : elle fournit 10 profils majeurs répartis sur Brest, Rennes et Quimper, sans doublon si on la relance. Ne pas utiliser `docker compose down -v`, qui supprimerait les données.
+
+## Routes principales
+
+| Nom | Méthode | Chemin | Rôle |
+|---|---|---|---|
+| `main_index` | GET | `/index` | Accueil |
+| `bonjour` | GET | `/bonjour/{nom}` | Exemple Twig et échappement |
+| `tuteur_index` | GET | `/tuteurs` | Liste, tri et vues tableau/cartes |
+| `tuteur_show` | GET | `/tuteurs/{id}` | Fiche tuteur |
+| `tuteur_nouveau` | GET | `/tuteurs/nouveau` | Formulaire tuteur |
+| `tuteur_enregistrer` | POST | `/tuteurs/enregistrer` | Validation du formulaire tuteur |
+| `etudiant_index` | GET | `/etudiants` | Liste des étudiants |
+| `sujet_index` | GET | `/sujets` | Sujets et filtre par entreprise |
+| `profil_index` | GET | `/profils` | Liste, recherche et tri de profils |
+| `profil_show` | GET | `/profils/{id}` | Fiche profil |
+| `profil_nouveau` | GET, POST | `/profils/nouveau` | Création d’un profil |
+| `profil_modifier` | GET, POST | `/profils/{id}/modifier` | Modification d’un profil |
+| `profil_desactiver` | POST | `/profils/{id}/desactiver` | Masquer le profil sans supprimer sa ligne |
+| `profil_supprimer` | POST | `/profils/{id}/supprimer` | Suppression définitive |
+
+La liste à jour peut être affichée avec `php bin/console debug:router`.
+
+## Choix d’implémentation
+
+- Les formulaires restent manuels, comme demandé dans les TP. Tous les POST sont protégés par un jeton CSRF.
+- Les succès utilisent le motif Post/Redirect/Get et des messages flash.
+- Les tris et filtres reçus par l’URL sont comparés à des listes blanches.
+- L’âge d’un profil est calculé depuis `dateNaissance` ; il n’est pas stocké.
+- La date de naissance est validée côté serveur, y compris le format exact et l’âge minimal de 18 ans.
+- Le pseudo est unique en base et contrôlé dans le formulaire. En modification, le pseudo du profil courant reste autorisé.
+- L’accroche est facultative et nullable : la seconde migration conserve les profils existants.
+- Désactiver masque un profil des listes et de sa fiche sans supprimer sa ligne ; supprimer le retire définitivement de la base.
+- Les filtres Twig `initiales` et `tel` sont dans `src/Twig/AppExtension.php`. Le HTML du filtre `tel` est échappé manuellement.
+- Le `FormController` du TP1 n’était pas présent dans le squelette : le formulaire tuteur a été recréé avec civilité, coordonnées, entreprise, secteur, compétences et langues. Comme dans le TP4, sa validation ne persiste pas encore de tuteur.
+
+## Vérifications
+
+```bash
+find src -name '*.php' -print0 | xargs -0 -n1 php -l
+php bin/console lint:twig templates
+php bin/console lint:yaml config
+php bin/console debug:router
+php bin/console debug:twig
+php bin/console doctrine:schema:validate
+php bin/console app:charger-profils
+php bin/console app:charger-profils
+composer audit --no-interaction
+```
+
+Les parcours HTTP ont été vérifiés : pages et filtres, erreurs 404, échappement Twig, filtres personnalisés, tris par pseudo et date, accroche, création et modification, désactivation logique, suppression définitive, refus d’un mineur, d’une date future ou normalisée, pseudo dupliqué et jeton CSRF invalide. Les tests sont nettoyés ensuite : la base conserve 10 profils fictifs actifs. Après mise à jour dans les contraintes Symfony 6.4, `composer audit` ne signale aucune vulnérabilité connue.

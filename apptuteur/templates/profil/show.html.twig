@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ profil.pseudo }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    {{ include('profil/_carte.html.twig', {profil: profil}) }}
+
+    <section class="carte">
+        <h2>Présentation</h2>
+        {% if profil.accroche %}
+            <p><strong>Accroche :</strong> {{ profil.accroche }}</p>
+        {% endif %}
+        <p>{{ profil.description }}</p>
+        <p><strong>Inscription :</strong> {{ profil.dateInscription|date('d/m/Y à H:i') }}</p>
+    </section>
+
+    <div class="actions">
+        <a class="bouton" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
+        <form method="post" action="{{ path('profil_desactiver', {id: profil.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('profil_desactiver_' ~ profil.id) }}">
+            <button type="submit" class="bouton-secondaire">Désactiver</button>
+        </form>
+        <form method="post" action="{{ path('profil_supprimer', {id: profil.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('profil_supprimer_' ~ profil.id) }}">
+            <button type="submit" class="bouton-danger">Supprimer définitivement</button>
+        </form>
+        <a href="{{ path('profil_index') }}">Retour à la liste</a>
+    </div>
+{% endblock %}

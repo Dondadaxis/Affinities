@@ -1,0 +1,212 @@
+:root {
+    color-scheme: light;
+    font-family: Arial, sans-serif;
+    color: #1f2933;
+    background: #f5f7fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.entete {
+    background: #243b53;
+}
+
+.navigation,
+.contenu,
+.pied {
+    width: min(1100px, 92%);
+    margin: 0 auto;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.navigation a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.liens a {
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.25rem;
+}
+
+.liens a.actif,
+.liens a:hover {
+    background: #486581;
+}
+
+.marque {
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.contenu {
+    min-height: 75vh;
+    padding: 2rem 0;
+}
+
+.pied {
+    padding: 1rem 0;
+    color: #627d98;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th,
+td {
+    padding: 0.7rem;
+    border: 1px solid #d9e2ec;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #eaf0f6;
+}
+
+tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.carte {
+    padding: 1rem;
+    border: 1px solid #d9e2ec;
+    border-radius: 0.4rem;
+    background: #fff;
+}
+
+.badge {
+    display: inline-block;
+    margin: 0.15rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+    background: #e3f8ff;
+    color: #14532d;
+    font-size: 0.9rem;
+}
+
+.flash,
+.erreur {
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border-radius: 0.3rem;
+}
+
+.flash-succes {
+    background: #dcfce7;
+}
+
+.flash-erreur,
+.erreur {
+    background: #fee2e2;
+    color: #7f1d1d;
+}
+
+form {
+    margin: 1rem 0;
+}
+
+label {
+    display: block;
+    margin: 0.7rem 0;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    width: min(100%, 34rem);
+    padding: 0.45rem;
+    border: 1px solid #9fb3c8;
+    border-radius: 0.25rem;
+    background: #fff;
+}
+
+textarea {
+    min-height: 8rem;
+}
+
+.bouton,
+button {
+    display: inline-block;
+    padding: 0.5rem 0.8rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: #2680c2;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    align-items: center;
+}
+
+.filtre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    align-items: end;
+}
+
+.filtre label {
+    margin: 0;
+}
+
+.initiales {
+    display: inline-block;
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.25rem;
+    background: #d9e2ec;
+    color: #243b53;
+    font-size: 0.85rem;
+}
+
+.actions form {
+    display: inline;
+    margin: 0;
+}
+
+.bouton-secondaire,
+button.bouton-secondaire {
+    background: #627d98;
+}
+
+.bouton-danger,
+button.bouton-danger {
+    background: #b91c1c;
+}
